@@ -1,0 +1,18 @@
+# Dépendances
+node_modules/
+
+# Base de données locale (ne jamais la pousser : données clients)
+*.db
+*.sqlite
+
+# Secrets
+.env
+
+# Tests / couverture
+coverage/
+
+# Divers
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/

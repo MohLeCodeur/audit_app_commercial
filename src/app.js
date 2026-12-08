@@ -1,0 +1,54 @@
+const path = require('path');
+const express = require('express');
+const session = require('express-session');
+
+const authRoutes = require('./routes/auth.routes');
+const produitsRoutes = require('./routes/produits.routes');
+const ventesRoutes = require('./routes/ventes.routes');
+const clientsRoutes = require('./routes/clients.routes');
+const dashboardRoutes = require('./routes/dashboard.routes');
+
+const app = express();
+
+// --- Vues EJS ---
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+
+// --- Middlewares de base ---
+app.use(express.urlencoded({ extended: false }));
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
+
+// SEC-06 (faille volontaire de la v1) : secret de repli écrit dans le code
+// et cookie de session sans options de sécurité. À corriger dans la v2 (issue #19).
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET || 'gestcom-secret-123',
+    resave: false,
+    saveUninitialized: false,
+  })
+);
+
+// Rend l'utilisateur connecté disponible dans toutes les vues
+app.use((req, res, next) => {
+  res.locals.utilisateur = req.session.utilisateur || null;
+  next();
+});
+
+// --- Routes ---
+app.get('/', (req, res) => {
+  res.render('index', { titre: 'Accueil' });
+});
+
+app.use('/auth', authRoutes); // Moh
+app.use('/produits', produitsRoutes); // Dia
+app.use('/ventes', ventesRoutes); // Dia
+app.use('/clients', clientsRoutes); // Kelly
+app.use('/dashboard', dashboardRoutes); // Kelly
+
+// --- Page 404 ---
+app.use((req, res) => {
+  res.status(404).render('404', { titre: 'Page introuvable' });
+});
+
+module.exports = app;
