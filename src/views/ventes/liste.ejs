@@ -1,0 +1,38 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Ventes et factures</h1>
+  <a class="btn btn-success" href="/ventes/nouvelle">+ Nouvelle vente</a>
+</div>
+
+<% if (message) { %><div class="alert alert-success"><%= message %></div><% } %>
+<p class="text-muted"><%= toutes ? 'Toutes les ventes de la boutique.' : 'Vos ventes.' %></p>
+
+<div class="table-responsive">
+  <table class="table table-striped align-middle bg-white">
+    <thead>
+      <tr><th>N°</th><th>Date</th><th>Vendeur</th><th>Client</th><th>Paiement</th><th class="text-end">Total</th><th></th></tr>
+    </thead>
+    <tbody>
+      <% ventes.forEach((v) => { %>
+        <tr>
+          <td><%= v.id %></td>
+          <td><%= v.date_vente %></td>
+          <td><%= v.vendeur %></td>
+          <td><%= v.client_nom || '—' %></td>
+          <td><%= modes[v.mode_paiement] %></td>
+          <td class="text-end"><%= fcfa(v.total_fcfa) %></td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-secondary" href="/ventes/<%= v.id %>">Détail</a>
+            <a class="btn btn-sm btn-outline-success" href="/factures/<%= v.id %>" target="_blank" rel="noopener">Facture PDF</a>
+          </td>
+        </tr>
+      <% }) %>
+      <% if (!ventes.length) { %>
+        <tr><td colspan="7" class="text-center text-muted">Aucune vente enregistrée.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/footer') %>

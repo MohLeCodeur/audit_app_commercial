@@ -1,0 +1,67 @@
+<%- include('../partials/header') %>
+
+<h1 class="h3 mb-3">Nouvelle vente</h1>
+<% if (erreur) { %><div class="alert alert-danger"><%= erreur %></div><% } %>
+
+<%
+  const choix = [].concat(valeurs.produit_id || []);
+  const qtes = [].concat(valeurs.quantite || []);
+%>
+<form method="POST" action="/ventes">
+  <%- include('../partials/csrf') %>
+  <div class="bg-white border rounded p-3 mb-3">
+    <h2 class="h5">Produits</h2>
+    <% for (let i = 0; i < nbLignes; i += 1) { %>
+      <div class="row g-2 mb-2">
+        <div class="col-8 col-md-6">
+          <select class="form-select" name="produit_id" aria-label="Produit <%= i + 1 %>">
+            <option value="">— Choisir un produit —</option>
+            <% produits.forEach((p) => { %>
+              <option value="<%= p.id %>" <%= String(choix[i]) === String(p.id) ? 'selected' : '' %>><%= p.nom %> — <%= fcfa(p.prix_fcfa) %> (stock : <%= p.stock %>)</option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-4 col-md-2">
+          <input class="form-control" type="number" name="quantite" min="1" step="1" placeholder="Qté" value="<%= qtes[i] || '' %>" aria-label="Quantité <%= i + 1 %>">
+        </div>
+      </div>
+    <% } %>
+    <p class="small text-muted mb-0">Le prix est celui enregistré dans la boutique ; le total est calculé à la validation.</p>
+  </div>
+
+  <div class="bg-white border rounded p-3 mb-3">
+    <h2 class="h5">Client (obligatoire pour une vente à crédit)</h2>
+    <select class="form-select" name="client_id" aria-label="Client">
+      <option value="">— Client de passage —</option>
+      <% clients.forEach((c) => { %>
+        <option value="<%= c.id %>" <%= String(valeurs.client_id) === String(c.id) ? 'selected' : '' %>><%= c.nom %><%= c.telephone ? ' (' + c.telephone + ')' : '' %></option>
+      <% }) %>
+    </select>
+  </div>
+
+  <div class="bg-white border rounded p-3 mb-3">
+    <h2 class="h5">Paiement</h2>
+    <% Object.entries(modes).forEach(([code, libelle]) => { %>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="mode_paiement" id="mode_<%= code %>" value="<%= code %>" <%= (valeurs.mode_paiement || 'especes') === code ? 'checked' : '' %>>
+        <label class="form-check-label" for="mode_<%= code %>"><%= libelle %></label>
+      </div>
+    <% }) %>
+    <div class="row g-2 mt-2">
+      <div class="col-md-4">
+        <label class="form-label small" for="telephone_paiement">N° Orange Money / Moov Money du client</label>
+        <input class="form-control" id="telephone_paiement" name="telephone_paiement" inputmode="numeric" placeholder="76 12 34 56" value="<%= valeurs.telephone_paiement || '' %>">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small" for="echeance">Échéance (vente à crédit)</label>
+        <input class="form-control" id="echeance" name="echeance" type="date" value="<%= valeurs.echeance || '' %>">
+      </div>
+    </div>
+    <p class="small text-muted mt-2 mb-0">Paiement Mobile Money simulé. En boutique, vérifiez toujours la réception dans votre propre application Orange Money / Moov Money : un SMS montré par le client peut être faux.</p>
+  </div>
+
+  <button class="btn btn-success btn-lg" type="submit">Valider la vente</button>
+  <a class="btn btn-link" href="/ventes">Annuler</a>
+</form>
+
+<%- include('../partials/footer') %>
