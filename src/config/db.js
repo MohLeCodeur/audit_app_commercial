@@ -1,5 +1,13 @@
-// Connexion SQLite + création des tables.
-// Issue #3 (Dia) : compléter/ajuster le modèle de données si besoin.
+// Connexion SQLite + création des tables — Dia (issue #3)
+//
+// Modèle de données de GestCom Mali (7 tables) :
+//   utilisateurs  comptes (admin, gérant, caissier)
+//   produits      catalogue, prix en FCFA, stock, seuil d'alerte de rupture
+//   clients       fiche client (nom, téléphone, quartier)
+//   ventes        en-tête de vente : vendeur, client, total, mode de paiement
+//   lignes_vente  détail d'une vente (produit, quantité, prix au moment de la vente)
+//   credits       carnet de dettes (vente à crédit, montant remboursé, échéance)
+//   journal       qui a fait quoi et quand
 const path = require('path');
 const sqlite3 = require('sqlite3').verbose();
 
@@ -8,6 +16,8 @@ const DB_PATH = process.env.DB_PATH || path.join(__dirname, '..', '..', 'gestcom
 const db = new sqlite3.Database(DB_PATH);
 
 const SCHEMA = `
+PRAGMA foreign_keys = ON;
+
 CREATE TABLE IF NOT EXISTS utilisateurs (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   nom           TEXT NOT NULL,
@@ -21,9 +31,9 @@ CREATE TABLE IF NOT EXISTS produits (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   nom           TEXT NOT NULL,
   categorie     TEXT,
-  prix_fcfa     INTEGER NOT NULL,
-  stock         INTEGER NOT NULL DEFAULT 0,
-  seuil_alerte  INTEGER NOT NULL DEFAULT 5
+  prix_fcfa     INTEGER NOT NULL CHECK (prix_fcfa >= 0),
+  stock         INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
+  seuil_alerte  INTEGER NOT NULL DEFAULT 5 CHECK (seuil_alerte >= 0)
 );
 
 CREATE TABLE IF NOT EXISTS clients (
@@ -34,28 +44,30 @@ CREATE TABLE IF NOT EXISTS clients (
 );
 
 CREATE TABLE IF NOT EXISTS ventes (
-  id              INTEGER PRIMARY KEY AUTOINCREMENT,
-  utilisateur_id  INTEGER NOT NULL REFERENCES utilisateurs(id),
-  client_id       INTEGER REFERENCES clients(id),
-  total_fcfa      INTEGER NOT NULL,
-  mode_paiement   TEXT NOT NULL CHECK (mode_paiement IN ('especes', 'orange_money', 'moov_money', 'credit')),
-  date_vente      TEXT DEFAULT CURRENT_TIMESTAMP
+  id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+  utilisateur_id      INTEGER NOT NULL REFERENCES utilisateurs(id),  -- vendeur (propriétaire de la facture)
+  client_id           INTEGER REFERENCES clients(id),
+  total_fcfa          INTEGER NOT NULL CHECK (total_fcfa >= 0),
+  mode_paiement       TEXT NOT NULL CHECK (mode_paiement IN ('especes', 'orange_money', 'moov_money', 'credit')),
+  telephone_paiement  TEXT,               -- numéro Orange Money / Moov Money du client
+  reference_paiement  TEXT,               -- référence de transaction (simulée)
+  date_vente          TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS lignes_vente (
   id              INTEGER PRIMARY KEY AUTOINCREMENT,
-  vente_id        INTEGER NOT NULL REFERENCES ventes(id),
+  vente_id        INTEGER NOT NULL REFERENCES ventes(id) ON DELETE CASCADE,
   produit_id      INTEGER NOT NULL REFERENCES produits(id),
-  quantite        INTEGER NOT NULL,
-  prix_unitaire   INTEGER NOT NULL
+  quantite        INTEGER NOT NULL CHECK (quantite > 0),
+  prix_unitaire   INTEGER NOT NULL CHECK (prix_unitaire >= 0)
 );
 
 CREATE TABLE IF NOT EXISTS credits (
   id              INTEGER PRIMARY KEY AUTOINCREMENT,
   client_id       INTEGER NOT NULL REFERENCES clients(id),
-  vente_id        INTEGER REFERENCES ventes(id),
-  montant_fcfa    INTEGER NOT NULL,
-  rembourse_fcfa  INTEGER NOT NULL DEFAULT 0,
+  vente_id        INTEGER REFERENCES ventes(id) ON DELETE CASCADE,
+  montant_fcfa    INTEGER NOT NULL CHECK (montant_fcfa >= 0),
+  rembourse_fcfa  INTEGER NOT NULL DEFAULT 0 CHECK (rembourse_fcfa >= 0),
   echeance        TEXT
 );
 
@@ -66,12 +78,59 @@ CREATE TABLE IF NOT EXISTS journal (
   details         TEXT,
   date_action     TEXT DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE INDEX IF NOT EXISTS idx_produits_nom ON produits(nom);
+CREATE INDEX IF NOT EXISTS idx_ventes_date ON ventes(date_vente);
+CREATE INDEX IF NOT EXISTS idx_ventes_utilisateur ON ventes(utilisateur_id);
+CREATE INDEX IF NOT EXISTS idx_lignes_vente ON lignes_vente(vente_id);
+CREATE INDEX IF NOT EXISTS idx_credits_client ON credits(client_id);
 `;
+
+// --- Petites fonctions utilitaires en promesses (utilisables par tous les modules) ---
+// Les paramètres passent toujours par "?" : sqlite3 les échappe lui-même.
+
+function run(sql, params = []) {
+  return new Promise((resolve, reject) => {
+    db.run(sql, params, function onRun(err) {
+      if (err) return reject(err);
+      resolve({ lastID: this.lastID, changes: this.changes });
+    });
+  });
+}
+
+function get(sql, params = []) {
+  return new Promise((resolve, reject) => {
+    db.get(sql, params, (err, row) => (err ? reject(err) : resolve(row)));
+  });
+}
+
+function all(sql, params = []) {
+  return new Promise((resolve, reject) => {
+    db.all(sql, params, (err, rows) => (err ? reject(err) : resolve(rows)));
+  });
+}
+
+// Migration douce : une base créée avec l'ancien schéma (avant l'issue #3)
+// reçoit les nouvelles colonnes sans perdre ses données.
+const COLONNES_AJOUTEES = [
+  { table: 'ventes', colonne: 'telephone_paiement', type: 'TEXT' },
+  { table: 'ventes', colonne: 'reference_paiement', type: 'TEXT' },
+];
+
+async function migrer() {
+  for (const { table, colonne, type } of COLONNES_AJOUTEES) {
+    // Noms de table/colonne fixés dans le code ci-dessus, jamais saisis par l'utilisateur.
+    const colonnes = await all(`PRAGMA table_info(${table})`);
+    if (!colonnes.some((c) => c.name === colonne)) {
+      await run(`ALTER TABLE ${table} ADD COLUMN ${colonne} ${type}`);
+    }
+  }
+}
 
 function initDb() {
   return new Promise((resolve, reject) => {
     db.exec(SCHEMA, (err) => (err ? reject(err) : resolve()));
-  });
+  }).then(migrer);
 }
 
-module.exports = { db, initDb };
+module.exports = { db, initDb, run, get, all };
