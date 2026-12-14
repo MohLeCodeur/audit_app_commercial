@@ -7,6 +7,7 @@ const produitsRoutes = require('./routes/produits.routes');
 const ventesRoutes = require('./routes/ventes.routes');
 const clientsRoutes = require('./routes/clients.routes');
 const dashboardRoutes = require('./routes/dashboard.routes');
+const { requireLogin } = require('./middlewares/auth');
 
 const app = express();
 
@@ -41,10 +42,11 @@ app.get('/', (req, res) => {
 });
 
 app.use('/auth', authRoutes); // Moh
-app.use('/produits', produitsRoutes); // Dia
-app.use('/ventes', ventesRoutes); // Dia
-app.use('/clients', clientsRoutes); // Kelly
-app.use('/dashboard', dashboardRoutes); // Kelly
+// Toutes les pages des modules exigent d'être connecté (issue #4).
+app.use('/produits', requireLogin, produitsRoutes); // Dia
+app.use('/ventes', requireLogin, ventesRoutes); // Dia
+app.use('/clients', requireLogin, clientsRoutes); // Kelly
+app.use('/dashboard', requireLogin, dashboardRoutes); // Kelly
 
 // --- Page 404 ---
 app.use((req, res) => {
