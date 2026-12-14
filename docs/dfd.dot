@@ -1,0 +1,54 @@
+// Diagramme de flux de données (DFD) de GestCom Mali avec les frontières de confiance F1 à F5.
+// Régénérer l'image : dot -Tpng docs/dfd.dot -o docs/dfd.png
+digraph DFD {
+  graph [rankdir=LR, fontname="Liberation Sans", fontsize=13, nodesep=0.45, ranksep=1.1, pad=0.3,
+         label="GestCom Mali — diagramme de flux de données (pointillés rouges = frontières de confiance)", labelloc=t];
+  node  [fontname="Liberation Sans", fontsize=11];
+  edge  [fontname="Liberation Sans", fontsize=9.5, color="#374151", fontcolor="#1f2937"];
+
+  subgraph cluster_client {
+    label="Navigateur (zone non fiable)"; style="dashed,rounded"; color="#dc2626"; penwidth=2; fontcolor="#dc2626";
+    caissier [label="Caissier", shape=box, style=filled, fillcolor="#e5e7eb"];
+    gerant   [label="Gérant / Admin\n(propriétaire)", shape=box, style=filled, fillcolor="#e5e7eb"];
+  }
+
+  subgraph cluster_serveur {
+    label="Serveur Express (PC de la boutique)"; style="dashed,rounded"; color="#dc2626"; penwidth=2; fontcolor="#dc2626";
+    auth   [label="1. Authentification\n+ session", shape=ellipse, style=filled, fillcolor="#dcfce7"];
+    prod   [label="2. Produits\n+ recherche", shape=ellipse, style=filled, fillcolor="#dcfce7"];
+    ventes [label="3. Ventes\n+ factures PDF", shape=ellipse, style=filled, fillcolor="#dcfce7"];
+    clients[label="4. Clients\n+ crédits", shape=ellipse, style=filled, fillcolor="#dcfce7"];
+    subgraph cluster_admin {
+      label="F2 : fonctions réservées admin / gérant"; style="dashed,rounded"; color="#dc2626"; penwidth=2; fontcolor="#dc2626";
+      prix   [label="5. Modifier un prix\nSupprimer une vente", shape=ellipse, style=filled, fillcolor="#fef3c7"];
+      dash   [label="6. Tableau de bord\n+ journal", shape=ellipse, style=filled, fillcolor="#fef3c7"];
+    }
+    sauvegarde [label="7. Sauvegarde", shape=ellipse, style=filled, fillcolor="#dcfce7"];
+  }
+
+  subgraph cluster_donnees {
+    label="Stockage local"; style="dashed,rounded"; color="#dc2626"; penwidth=2; fontcolor="#dc2626";
+    db  [label="D1  gestcom.db\nutilisateurs · produits · ventes\nclients · crédits · journal", shape=cylinder, style=filled, fillcolor="#dbeafe"];
+  }
+  backup [label="D2  Copie de sauvegarde\n(clé USB, autre PC)", shape=cylinder, style=filled, fillcolor="#dbeafe"];
+  momo   [label="Opérateur Mobile Money\n(Orange / Moov, simulé)", shape=box, style=filled, fillcolor="#e5e7eb"];
+
+  caissier -> auth    [label="F1 : téléphone + mot de passe"];
+  gerant   -> auth    [label="F1 : téléphone + mot de passe"];
+  caissier -> prod    [label="F1 : recherche (texte libre)"];
+  caissier -> ventes  [label="F1 : vente, montant, paiement"];
+  caissier -> clients [label="F1 : client, dette"];
+  caissier -> prix    [label="F2 : tentative caissier", color="#dc2626", fontcolor="#dc2626", style=dashed];
+  gerant   -> prix    [label="F1 + F2 : nouveau prix, suppression"];
+  gerant   -> dash    [label="F1 + F2"];
+
+  auth    -> db [label="F3 : identifiants (en clair en v1)"];
+  prod    -> db [label="F3 : requête SQL"];
+  ventes  -> db [label="F3"];
+  clients -> db [label="F3"];
+  prix    -> db [label="F3"];
+  dash    -> db [label="F3 : lecture"];
+  db -> sauvegarde [label="copie de la base"];
+  sauvegarde -> backup [label="F4 : fichier non chiffré (v1)"];
+  ventes -> momo [label="F5 : demande de paiement", dir=both];
+}
