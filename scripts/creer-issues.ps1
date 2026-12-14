@@ -4,9 +4,9 @@
 # Usage (PowerShell, à la racine du projet) :  .\scripts\creer-issues.ps1
 
 # --- À REMPLIR : pseudos GitHub ---
-$MOH   = "pseudo-github-moh"
-$DIA   = "pseudo-github-dia"
-$KELLY = "pseudo-github-kelly"
+$MOH   = "MohLeCodeur"
+$DIA   = "Amdordia"
+$KELLY = "akelly223"
 
 $issues = @(
   @{ t = "Créer le dépôt, structure Express, README, CONTRIBUTING"; a = @($MOH); p = 1 },
