@@ -1,0 +1,44 @@
+<%- include('../partials/header') %>
+
+<p><a href="/ventes">&larr; Retour aux ventes</a></p>
+<% if (nouvelle) { %><div class="alert alert-success">Vente enregistrée.</div><% } %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Vente n° <%= vente.id %></h1>
+  <a class="btn btn-success" href="/factures/<%= vente.id %>" target="_blank" rel="noopener">Facture PDF</a>
+</div>
+
+<dl class="row bg-white border rounded p-3">
+  <dt class="col-sm-3">Date</dt><dd class="col-sm-9"><%= vente.date_vente %></dd>
+  <dt class="col-sm-3">Vendeur</dt><dd class="col-sm-9"><%= vente.vendeur %></dd>
+  <dt class="col-sm-3">Client</dt><dd class="col-sm-9"><%= vente.client_nom ? vente.client_nom + (vente.client_telephone ? ' (' + vente.client_telephone + ')' : '') : 'Client de passage' %></dd>
+  <dt class="col-sm-3">Paiement</dt>
+  <dd class="col-sm-9">
+    <%= modes[vente.mode_paiement] %>
+    <% if (vente.reference_paiement) { %><br><span class="small text-muted">Réf. <%= vente.reference_paiement %> — n° <%= vente.telephone_paiement %> (simulé)</span><% } %>
+  </dd>
+</dl>
+
+<table class="table bg-white">
+  <thead><tr><th>Produit</th><th class="text-end">Qté</th><th class="text-end">Prix unitaire</th><th class="text-end">Total</th></tr></thead>
+  <tbody>
+    <% vente.lignes.forEach((l) => { %>
+      <tr>
+        <td><%= l.produit_nom %></td>
+        <td class="text-end"><%= l.quantite %></td>
+        <td class="text-end"><%= fcfa(l.prix_unitaire) %></td>
+        <td class="text-end"><%= fcfa(l.prix_unitaire * l.quantite) %></td>
+      </tr>
+    <% }) %>
+  </tbody>
+  <tfoot><tr><th colspan="3" class="text-end">Total</th><th class="text-end"><%= fcfa(vente.total_fcfa) %></th></tr></tfoot>
+</table>
+
+<%# Bouton réservé à l'admin. Cacher le bouton n'est PAS un contrôle d'accès (SEC-02). %>
+<% if (peutSupprimer) { %>
+  <form method="POST" action="/ventes/<%= vente.id %>/supprimer">
+    <button class="btn btn-outline-danger btn-sm" type="submit">Supprimer cette vente</button>
+  </form>
+<% } %>
+
+<%- include('../partials/footer') %>

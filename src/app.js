@@ -5,6 +5,7 @@ const session = require('express-session');
 const authRoutes = require('./routes/auth.routes');
 const produitsRoutes = require('./routes/produits.routes');
 const ventesRoutes = require('./routes/ventes.routes');
+const facturesRoutes = require('./routes/factures.routes');
 const clientsRoutes = require('./routes/clients.routes');
 const dashboardRoutes = require('./routes/dashboard.routes');
 const { requireLogin } = require('./middlewares/auth');
@@ -30,9 +31,16 @@ app.use(
   })
 );
 
-// Rend l'utilisateur connecté disponible dans toutes les vues
+// Formate un montant en FCFA sans décimales : 17500 -> « 17 500 FCFA »
+const formatFcfa = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+function fcfa(montant) {
+  return `${formatFcfa.format(Number(montant) || 0).replace(/\s/g, ' ')} FCFA`;
+}
+
+// Rend l'utilisateur connecté et le formateur FCFA disponibles dans toutes les vues
 app.use((req, res, next) => {
   res.locals.utilisateur = req.session.utilisateur || null;
+  res.locals.fcfa = fcfa;
   next();
 });
 
@@ -45,6 +53,7 @@ app.use('/auth', authRoutes); // Moh
 // Toutes les pages des modules exigent d'être connecté (issue #4).
 app.use('/produits', requireLogin, produitsRoutes); // Dia
 app.use('/ventes', requireLogin, ventesRoutes); // Dia
+app.use('/factures', requireLogin, facturesRoutes); // Dia
 app.use('/clients', requireLogin, clientsRoutes); // Kelly
 app.use('/dashboard', requireLogin, dashboardRoutes); // Kelly
 
