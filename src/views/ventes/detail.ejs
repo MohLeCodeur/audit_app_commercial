@@ -37,6 +37,7 @@
 <%# Bouton réservé à l'admin. Cacher le bouton n'est PAS un contrôle d'accès (SEC-02). %>
 <% if (peutSupprimer) { %>
   <form method="POST" action="/ventes/<%= vente.id %>/supprimer">
+    <%- include('../partials/csrf') %>
     <button class="btn btn-outline-danger btn-sm" type="submit">Supprimer cette vente</button>
   </form>
 <% } %>

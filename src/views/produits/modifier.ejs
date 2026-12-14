@@ -21,6 +21,7 @@
 <% if (peutGerer) { %>
   <div class="row g-4">
     <form class="col-md-5" method="POST" action="/produits/<%= produit.id %>/prix">
+      <%- include('../partials/csrf') %>
       <h2 class="h5">Modifier le prix</h2>
       <div class="input-group">
         <input class="form-control" name="prix_fcfa" type="number" min="0" step="1" required value="<%= produit.prix_fcfa %>" aria-label="Nouveau prix">
@@ -29,6 +30,7 @@
       </div>
     </form>
     <form class="col-md-5" method="POST" action="/produits/<%= produit.id %>/stock">
+      <%- include('../partials/csrf') %>
       <h2 class="h5">Réapprovisionner</h2>
       <div class="input-group">
         <input class="form-control" name="quantite" type="number" min="1" step="1" required placeholder="Quantité reçue" aria-label="Quantité reçue">

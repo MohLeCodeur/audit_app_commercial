@@ -8,6 +8,7 @@
   const qtes = [].concat(valeurs.quantite || []);
 %>
 <form method="POST" action="/ventes">
+  <%- include('../partials/csrf') %>
   <div class="bg-white border rounded p-3 mb-3">
     <h2 class="h5">Produits</h2>
     <% for (let i = 0; i < nbLignes; i += 1) { %>

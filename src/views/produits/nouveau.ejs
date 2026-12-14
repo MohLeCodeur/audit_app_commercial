@@ -4,6 +4,7 @@
 <% if (erreur) { %><div class="alert alert-danger"><%= erreur %></div><% } %>
 
 <form method="POST" action="/produits" class="col-md-6">
+  <%- include('../partials/csrf') %>
   <div class="mb-3">
     <label class="form-label" for="nom">Nom du produit</label>
     <input class="form-control" id="nom" name="nom" maxlength="100" required value="<%= valeurs.nom || '' %>">
