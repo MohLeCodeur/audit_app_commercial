@@ -34,9 +34,10 @@ describe('GestCom Mali — routes de base', () => {
   );
 
   test.each(['/produits', '/ventes', '/clients', '/dashboard'])(
-    '%s répond 200 une fois connecté',
+    '%s répond 200 une fois connecté (gérant)',
     async (url) => {
-      const agent = await connecter(app, '70000003', 'caisse123');
+      // Gérant : /clients est réservé à l'admin et au gérant (cahier des charges, §3 ; SEC-02).
+      const agent = await connecter(app, '70000002', 'gerant123');
       const res = await agent.get(url);
       expect(res.statusCode).toBe(200);
     }
