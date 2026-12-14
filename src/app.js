@@ -30,9 +30,16 @@ app.use(
   })
 );
 
-// Rend l'utilisateur connecté disponible dans toutes les vues
+// Formate un montant en FCFA sans décimales : 17500 -> « 17 500 FCFA »
+const formatFcfa = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+function fcfa(montant) {
+  return `${formatFcfa.format(Number(montant) || 0).replace(/\s/g, ' ')} FCFA`;
+}
+
+// Rend l'utilisateur connecté et le formateur FCFA disponibles dans toutes les vues
 app.use((req, res, next) => {
   res.locals.utilisateur = req.session.utilisateur || null;
+  res.locals.fcfa = fcfa;
   next();
 });
 
