@@ -1,5 +1,6 @@
 // Données de démonstration : comptes de test et quelques produits.
 // Base locale uniquement. Lancer avec : npm run seed
+const bcrypt = require('bcryptjs');
 const { db } = require('./db');
 
 function run(sql, params = []) {
@@ -11,8 +12,8 @@ function run(sql, params = []) {
   });
 }
 
-// SEC-01 (faille volontaire de la v1) : mots de passe faibles et stockés en clair.
-// À corriger dans la v2 (issue #15) : hachage bcrypt.
+// SEC-01 corrigée (issue #15) : les mots de passe sont enregistrés sous forme de hash bcrypt.
+// Les mots de passe ci-dessous restent faibles : ce sont des COMPTES DE TEST, base locale uniquement.
 const UTILISATEURS = [
   { nom: 'Moussa Traoré', telephone: '70000001', mot_de_passe: 'admin123', role: 'admin' },
   { nom: 'Awa Diarra', telephone: '70000002', mot_de_passe: 'gerant123', role: 'gerant' },
@@ -32,7 +33,7 @@ async function seed() {
   for (const u of UTILISATEURS) {
     await run(
       'INSERT OR IGNORE INTO utilisateurs (nom, telephone, mot_de_passe, role) VALUES (?, ?, ?, ?)',
-      [u.nom, u.telephone, u.mot_de_passe, u.role]
+      [u.nom, u.telephone, await bcrypt.hash(u.mot_de_passe, 10), u.role]
     );
   }
   for (const p of PRODUITS) {
