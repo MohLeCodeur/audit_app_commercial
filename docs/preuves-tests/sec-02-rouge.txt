@@ -1,0 +1,26 @@
+PREUVE SEC-02 — ROUGE
+============================================================
+Date       : 2026-12-14 20:17:09 UTC
+Branche    : HEAD
+Commit     : 04be841 test(sec-02): prix, ajout, stock et suppression sans contrôle de rôle, ventes et factures des collègues lisibles (IDOR) - rouge (#16)
+Tag        : aucun
+Commande   : npm test -- sec-02
+
+✕ ÉCHOUE  le caissier ne peut pas changer un prix en envoyant lui-même la requête
+            → Expected: 403 Received: 302
+✕ ÉCHOUE  le caissier ne peut ni ajouter un produit ni réapprovisionner le stock
+            → Expected: 403 Received: 200
+✕ ÉCHOUE  le caissier ne peut pas supprimer une vente encaissée (menace M2)
+            → Expected: 403 Received: 302
+✕ ÉCHOUE  le gérant non plus : la suppression d'une vente est réservée à l'admin
+            → Expected: 403 Received: 302
+✕ ÉCHOUE  le caissier ne voit pas le détail de la vente d'un collègue en changeant le numéro
+            → Expected: 403 Received: 200
+✕ ÉCHOUE  le caissier ne télécharge pas la facture PDF de la vente d'un collègue
+            → Expected: 403 Received: 200
+✓ PASSE   le caissier voit le détail et la facture de SA vente
+✓ PASSE   le gérant voit les ventes du caissier et peut changer un prix
+✓ PASSE   l'admin peut supprimer une vente
+
+Tests : 3 réussi(s), 6 échoué(s), 9 au total
+Conclusion : ROUGE — la faille est présente dans cette version.
