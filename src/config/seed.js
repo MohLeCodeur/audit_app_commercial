@@ -29,6 +29,13 @@ const PRODUITS = [
   { nom: 'Ciment CIMAF 50 kg', categorie: 'Quincaillerie', prix_fcfa: 5500, stock: 12, seuil_alerte: 3 },
 ];
 
+// Clients de démonstration (issue #7) et dettes reprises de l'ancien cahier papier.
+const CLIENTS = [
+  { nom: 'Fatoumata Keïta', telephone: '76 12 34 56', quartier: 'Badalabougou', dette: 12500, echeance: '2026-12-31' },
+  { nom: 'Seydou Diallo', telephone: '66 45 78 90', quartier: 'Hamdallaye', dette: 35000, echeance: '2026-11-30' },
+  { nom: 'Aminata Sangaré', telephone: '79 98 76 54', quartier: 'Kalaban Coura', dette: 0, echeance: null },
+];
+
 async function seed() {
   for (const u of UTILISATEURS) {
     await run(
@@ -43,6 +50,20 @@ async function seed() {
       [p.nom, p.categorie, p.prix_fcfa, p.stock, p.seuil_alerte, p.nom]
     );
   }
+  for (const c of CLIENTS) {
+    const { lastID, changes } = await run(
+      `INSERT INTO clients (nom, telephone, quartier)
+       SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM clients WHERE telephone = ?)`,
+      [c.nom, c.telephone, c.quartier, c.telephone]
+    );
+    if (changes === 1 && c.dette > 0) {
+      await run('INSERT INTO credits (client_id, montant_fcfa, echeance) VALUES (?, ?, ?)', [
+        lastID,
+        c.dette,
+        c.echeance,
+      ]);
+    }
+  }
 }
 
-module.exports = { seed, UTILISATEURS };
+module.exports = { seed, UTILISATEURS, CLIENTS };

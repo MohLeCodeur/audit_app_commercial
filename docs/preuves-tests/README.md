@@ -16,7 +16,7 @@ L'ordre des deux commits dans l'historique Git est la preuve que le test a été
 | Faille | OWASP | Test d'attaque | Nb tests | Commit rouge | Commit vert | Preuve rouge | Preuve verte | Statut |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | SEC-01 | A07 Authentification | [`tests/securite/sec-01.test.js`](../../tests/securite/sec-01.test.js) | 3 | `6796d81` | `580c97d` | [txt](sec-01-rouge.txt) · [image](sec-01-rouge.png) | [txt](sec-01-vert.txt) · [image](sec-01-vert.png) | ✅ Corrigée (#15, PR #37) |
-| SEC-02 | A01 Contrôle d'accès | `tests/securite/sec-02.test.js` | — | — | — | — | — | À faire (Kelly, #16) |
+| SEC-02 | A01 Contrôle d'accès | [`tests/securite/sec-02.test.js`](../../tests/securite/sec-02.test.js) | 9 | `04be841` | `9afda27` | [txt](sec-02-rouge.txt) | [txt](sec-02-vert.txt) | ✅ Corrigée (#16) |
 | SEC-03 | A03 Injection SQL | [`tests/securite/sec-03.test.js`](../../tests/securite/sec-03.test.js) | 4 | `92d272e` | `5401b65` | [txt](sec-03-rouge.txt) · [image](sec-03-rouge.png) | [txt](sec-03-vert.txt) · [image](sec-03-vert.png) | ✅ Corrigée (#17, PR #31) |
 
 ### SEC-01 — détail
@@ -47,6 +47,22 @@ Le dernier test vérifie que la **cause** est corrigée et pas seulement le symp
 ![SEC-03 rouge](sec-03-rouge.png)
 
 ![SEC-03 vert](sec-03-vert.png)
+
+### SEC-02 — détail
+
+| Test d'attaque | v1 (`04be841`) | v2 (`9afda27`) |
+| --- | --- | --- |
+| Le caissier envoie lui-même `POST /produits/:id/prix` | ✕ prix changé (302) | ✓ 403 « Accès refusé », prix intact |
+| Le caissier ajoute un produit ou réapprovisionne le stock | ✕ formulaire ouvert (200), ajout et stock acceptés | ✓ 403 |
+| Le caissier supprime une vente encaissée (menace M2) | ✕ vente supprimée (302) | ✓ 403, vente conservée |
+| Le gérant supprime une vente (réservé à l'admin) | ✕ vente supprimée (302) | ✓ 403 |
+| Le caissier ouvre `/ventes/:id` d'un collègue (IDOR) | ✕ 200, nom et téléphone du client affichés | ✓ 403 |
+| Le caissier télécharge `/factures/:id` d'un collègue (IDOR) | ✕ 200, PDF envoyé | ✓ 403 |
+| Non-régression : le caissier voit sa vente et sa facture | ✓ | ✓ |
+| Non-régression : le gérant voit toutes les ventes et change un prix | ✓ | ✓ |
+| Non-régression : l'admin supprime une vente | ✓ | ✓ |
+
+La cause est traitée côté serveur : `requireRole` vérifie le rôle de la session et `peutVoirVente` vérifie le propriétaire. Cacher un bouton dans la page (la « mauvaise correction ») ne bloquait aucune de ces requêtes envoyées à la main.
 
 ## Produire les preuves d'une faille (Moh pour SEC-01, Kelly pour SEC-02)
 

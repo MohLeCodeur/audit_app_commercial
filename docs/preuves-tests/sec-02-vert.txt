@@ -1,0 +1,20 @@
+PREUVE SEC-02 — VERT
+============================================================
+Date       : 2026-12-14 20:17:12 UTC
+Branche    : fix/sec-02-acces
+Commit     : 9afda27 fix(sec-02): contrôle du rôle et du propriétaire côté serveur (#16)
+Tag        : aucun
+Commande   : npm test -- sec-02
+
+✓ PASSE   le caissier ne peut pas changer un prix en envoyant lui-même la requête
+✓ PASSE   le caissier ne peut ni ajouter un produit ni réapprovisionner le stock
+✓ PASSE   le caissier ne peut pas supprimer une vente encaissée (menace M2)
+✓ PASSE   le gérant non plus : la suppression d'une vente est réservée à l'admin
+✓ PASSE   le caissier ne voit pas le détail de la vente d'un collègue en changeant le numéro
+✓ PASSE   le caissier ne télécharge pas la facture PDF de la vente d'un collègue
+✓ PASSE   le caissier voit le détail et la facture de SA vente
+✓ PASSE   le gérant voit les ventes du caissier et peut changer un prix
+✓ PASSE   l'admin peut supprimer une vente
+
+Tests : 9 réussi(s), 0 échoué(s), 9 au total
+Conclusion : VERT — l’attaque échoue, la faille est corrigée dans cette version.

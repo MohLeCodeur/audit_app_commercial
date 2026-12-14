@@ -1,0 +1,8 @@
+# npm audit — APRÈS (override tar ^8.0.2, issue #20)
+
+## Dépendances de production : npm audit --omit=dev
+found 0 vulnerabilities
+
+## Toutes les dépendances : npm audit
+19 moderate severity vulnerabilities
+(uniquement des outils de développement : jest, nodemon et leurs sous-dépendances ; aucune « high »)
