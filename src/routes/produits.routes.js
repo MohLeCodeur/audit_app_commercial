@@ -2,14 +2,14 @@
 //
 // Routes (toutes exigent d'être connecté, voir src/app.js) :
 //   GET  /produits                  liste + alerte de rupture de stock
-//   GET  /produits/recherche?q=     recherche par nom            (SEC-03 volontaire en v1)
+//   GET  /produits/recherche?q=     recherche par nom            (SEC-03 corrigée en v2)
 //   GET  /produits/nouveau          formulaire d'ajout           (admin, gérant)
 //   POST /produits                  ajout d'un produit           (admin, gérant)
 //   GET  /produits/:id/modifier     fiche du produit, prix et stock
 //   POST /produits/:id/prix         changement de prix           (SEC-02 volontaire en v1)
 //   POST /produits/:id/stock        réapprovisionnement          (admin, gérant)
 const express = require('express');
-const { db, run, get, all } = require('../config/db');
+const { run, get, all } = require('../config/db');
 const { requireRole } = require('../middlewares/auth');
 
 const router = express.Router();
@@ -59,30 +59,26 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-// SEC-03 (faille volontaire de la v1, OWASP A03 Injection) :
-// le texte saisi est COLLÉ dans la requête SQL. Une apostrophe termine la chaîne
-// et la suite est exécutée comme du SQL : ' OR '1'='1 affiche tous les produits,
-// et une requête UNION permet de lire les autres tables (mots de passe, dettes...).
-// Correction prévue dans la v2 (issue #17) : requête paramétrée avec "?".
-router.get('/recherche', (req, res, next) => {
-  const q = String(req.query.q || '');
-  const sql = "SELECT * FROM produits WHERE nom LIKE '%" + q + "%' ORDER BY nom";
+// SEC-03 corrigée (OWASP A03 Injection) — issue #17.
+// v1 : le texte saisi était COLLÉ dans la requête SQL ("... LIKE '%" + q + "%'"),
+// donc une apostrophe permettait d'écrire du SQL (' OR '1'='1, UNION SELECT...).
+// v2 : requête paramétrée. Le texte est envoyé à SQLite SÉPARÉMENT de la requête,
+// comme une simple valeur : il ne peut plus jamais devenir du code SQL.
+// En plus, les jokers % et _ du LIKE sont échappés pour être cherchés tels quels.
+const LONGUEUR_MAX_RECHERCHE = 100;
 
-  db.all(sql, async (err, produits) => {
-    try {
-      if (err) {
-        res.status(500);
-        return await afficherListe(req, res, {
-          produits: [],
-          recherche: q,
-          erreur: 'Erreur pendant la recherche.',
-        });
-      }
-      await afficherListe(req, res, { produits, recherche: q });
-    } catch (e) {
-      next(e);
-    }
-  });
+function motifLike(texte) {
+  return `%${texte.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+}
+
+router.get('/recherche', async (req, res, next) => {
+  const q = String(req.query.q || '').trim().slice(0, LONGUEUR_MAX_RECHERCHE);
+  try {
+    const produits = await all("SELECT * FROM produits WHERE nom LIKE ? ESCAPE '\\' ORDER BY nom", [motifLike(q)]);
+    await afficherListe(req, res, { produits, recherche: q });
+  } catch (err) {
+    next(err);
+  }
 });
 
 router.get('/nouveau', requireRole(...GESTION), (req, res) => {
