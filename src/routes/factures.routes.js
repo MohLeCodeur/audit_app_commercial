@@ -1,8 +1,9 @@
 // Factures PDF — Dia (issue #6)
-//   GET /factures/:id   facture PDF d'une vente (pdfkit)   (SEC-02 volontaire en v1)
+//   GET /factures/:id   facture PDF d'une vente (pdfkit)   (vendeur, gérant, admin — SEC-02 corrigée)
 const express = require('express');
 const PDFDocument = require('pdfkit');
 const { libelle, chargerVente } = require('../models/vente.model');
+const { peutVoirVente, refuserAcces } = require('../middlewares/auth');
 
 const router = express.Router();
 
@@ -72,15 +73,15 @@ function genererFacture(vente, sortie) {
   doc.end();
 }
 
-// SEC-02 (faille volontaire de la v1, OWASP A01 — IDOR) : la facture d'une vente est
-// envoyée à tout utilisateur connecté, sans vérifier qu'il en est le vendeur (ou admin /
-// gérant). Un caissier lit les factures — et donc les noms et téléphones des clients —
-// de ses collègues en changeant le numéro : /factures/1, /factures/2...
-// Correction prévue dans la v2 (issue #16) : vérification du propriétaire de la vente.
+// SEC-02 corrigée (OWASP A01 — IDOR) — issue #16.
+// v1 : la facture était envoyée à tout utilisateur connecté ; un caissier lisait les
+// factures (noms et téléphones des clients) de ses collègues en changeant le numéro.
+// v2 : le serveur vérifie que l'utilisateur est le vendeur, le gérant ou l'admin (403 sinon).
 router.get('/:id', async (req, res, next) => {
   try {
     const vente = await chargerVente(req.params.id);
     if (!vente) return res.status(404).render('404', { titre: 'Facture introuvable' });
+    if (!peutVoirVente(req.session.utilisateur, vente)) return refuserAcces(res);
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `inline; filename="facture-${vente.id}.pdf"`);
     genererFacture(vente, res);

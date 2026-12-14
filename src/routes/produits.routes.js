@@ -6,7 +6,7 @@
 //   GET  /produits/nouveau          formulaire d'ajout           (admin, gérant)
 //   POST /produits                  ajout d'un produit           (admin, gérant)
 //   GET  /produits/:id/modifier     fiche du produit, prix et stock
-//   POST /produits/:id/prix         changement de prix           (SEC-02 volontaire en v1)
+//   POST /produits/:id/prix         changement de prix           (admin, gérant — SEC-02 corrigée)
 //   POST /produits/:id/stock        réapprovisionnement          (admin, gérant)
 const express = require('express');
 const { run, get, all } = require('../config/db');
@@ -128,13 +128,11 @@ router.get('/:id/modifier', async (req, res, next) => {
   }
 });
 
-// SEC-02 (faille volontaire de la v1, OWASP A01 Contrôle d'accès) :
-// le bouton « Modifier le prix » est caché au caissier dans la page, mais le SERVEUR
-// ne vérifie pas le rôle : un caissier qui envoie lui-même la requête (Burp, curl,
-// outils du navigateur) change le prix. Pas de requireRole ici, contrairement aux
-// autres routes de gestion.
-// Correction prévue dans la v2 (issue #16) : requireRole('admin', 'gerant') sur cette route.
-router.post('/:id/prix', async (req, res, next) => {
+// SEC-02 corrigée (OWASP A01 Contrôle d'accès) — issue #16.
+// v1 : le bouton « Modifier le prix » était seulement caché au caissier ; le serveur ne
+// vérifiait pas le rôle, donc une requête envoyée à la main changeait le prix.
+// v2 : requireRole refuse la requête (403) avant même de lire le produit.
+router.post('/:id/prix', requireRole(...GESTION), async (req, res, next) => {
   const prix = entierPositif(req.body.prix_fcfa);
   try {
     const produit = await get('SELECT * FROM produits WHERE id = ?', [req.params.id]);

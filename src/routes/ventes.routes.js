@@ -4,16 +4,15 @@
 //   GET  /ventes                 liste (le caissier ne voit que ses ventes)
 //   GET  /ventes/nouvelle        formulaire de vente
 //   POST /ventes                 enregistre la vente, diminue le stock, paiement simulé
-//   GET  /ventes/:id             détail d'une vente              (SEC-02 volontaire en v1)
-//   POST /ventes/:id/supprimer   supprime une vente              (SEC-02 volontaire en v1)
+//   GET  /ventes/:id             détail d'une vente              (vendeur, gérant, admin — SEC-02 corrigée)
+//   POST /ventes/:id/supprimer   supprime une vente              (admin seulement — SEC-02 corrigée)
 // La facture PDF est servie par /factures/:id (factures.routes.js).
 const express = require('express');
 const { all } = require('../config/db');
 const { MODES_PAIEMENT, ErreurVente, creerVente, chargerVente, supprimerVente } = require('../models/vente.model');
+const { requireRole, peutVoirVente, refuserAcces, ROLES_GESTION: GESTION } = require('../middlewares/auth');
 
 const router = express.Router();
-
-const GESTION = ['admin', 'gerant'];
 const NB_LIGNES_FORMULAIRE = 5;
 
 function entierStrictPositif(valeur) {
@@ -114,15 +113,15 @@ router.post('/', async (req, res, next) => {
   }
 });
 
-// SEC-02 (faille volontaire de la v1, OWASP A01 Contrôle d'accès — IDOR) :
-// n'importe quel utilisateur connecté voit le détail de n'importe quelle vente en
-// changeant le numéro dans l'adresse (/ventes/1, /ventes/2...), y compris le nom
-// et le téléphone du client. Même problème sur /factures/:id.
-// Correction prévue dans la v2 (issue #16) : un caissier ne voit que SES ventes.
+// SEC-02 corrigée (OWASP A01 Contrôle d'accès — IDOR) — issue #16.
+// v1 : n'importe quel utilisateur connecté voyait le détail de n'importe quelle vente en
+// changeant le numéro dans l'adresse (/ventes/1, /ventes/2...), nom et téléphone du client compris.
+// v2 : un caissier ne voit que SES ventes ; l'admin et le gérant voient tout (403 sinon).
 router.get('/:id', async (req, res, next) => {
   try {
     const vente = await chargerVente(req.params.id);
     if (!vente) return res.status(404).render('404', { titre: 'Vente introuvable' });
+    if (!peutVoirVente(req.session.utilisateur, vente)) return refuserAcces(res);
     res.render('ventes/detail', {
       titre: `Vente n° ${vente.id}`,
       vente,
@@ -135,12 +134,11 @@ router.get('/:id', async (req, res, next) => {
   }
 });
 
-// SEC-02 (faille volontaire de la v1) : seul l'admin devrait pouvoir supprimer une
-// vente (cahier des charges, §3). Le bouton est caché aux autres, mais le serveur ne
-// vérifie pas le rôle : un caissier peut supprimer une vente déjà encaissée et
-// garder l'argent (menace M2 du modèle de menaces).
-// Correction prévue dans la v2 (issue #16) : requireRole('admin') sur cette route.
-router.post('/:id/supprimer', async (req, res, next) => {
+// SEC-02 corrigée — issue #16. Seul l'admin peut supprimer une vente (cahier des charges, §3).
+// v1 : le bouton était caché aux autres, mais le serveur ne vérifiait pas le rôle : un caissier
+// supprimait une vente déjà encaissée et gardait l'argent (menace M2 du modèle de menaces).
+// v2 : requireRole('admin') refuse la requête (403) ; la vente et le stock restent intacts.
+router.post('/:id/supprimer', requireRole('admin'), async (req, res, next) => {
   try {
     const supprimee = await supprimerVente(req.params.id, req.session.utilisateur.id);
     if (!supprimee) return res.status(404).render('404', { titre: 'Vente introuvable' });
