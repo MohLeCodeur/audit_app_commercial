@@ -1,0 +1,23 @@
+# npm audit — AVANT (develop 22e33f7, avant l'issue #20)
+
+Total : 20 | high : 1 | moderate : 19
+- high     tar
+- moderate @jest/core
+- moderate @jest/expect
+- moderate @jest/globals
+- moderate @jest/reporters
+- moderate @jest/transform
+- moderate babel-jest
+- moderate babel-plugin-istanbul
+- moderate glob
+- moderate jest
+- moderate jest-circus
+- moderate jest-cli
+- moderate jest-config
+- moderate jest-resolve-dependencies
+- moderate jest-runner
+- moderate jest-runtime
+- moderate jest-snapshot
+- moderate minimatch
+- moderate nodemon
+- moderate test-exclude

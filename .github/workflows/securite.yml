@@ -28,8 +28,13 @@ jobs:
       - name: Analyse statique (ESLint + eslint-plugin-security)
         run: npm run lint
 
-      # En v1, les failles sont volontaires : l'audit npm n'arrête pas la CI.
-      # Issue #22 : retirer "continue-on-error" pour la v2.
-      - name: Dépendances vulnérables (npm audit)
+      # Issue #20 : npm audit est BLOQUANT (plus de continue-on-error).
+      # 1. Dépendances livrées au commerçant (production) : aucune faille tolérée, même faible.
+      - name: Dépendances de production vulnérables (npm audit, bloquant)
+        run: npm audit --omit=dev --audit-level=low
+
+      # 2. Toutes les dépendances, y compris les outils de test : on bloque à partir du niveau « high ».
+      #    Les failles « moderate » restantes concernent uniquement Jest et nodemon,
+      #    qui ne sont jamais installés sur le PC du commerçant.
+      - name: Toutes les dépendances (npm audit, bloquant à partir de high)
         run: npm audit --audit-level=high
-        continue-on-error: true
