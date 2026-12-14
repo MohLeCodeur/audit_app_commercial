@@ -133,7 +133,7 @@ async function creerVente({ utilisateurId, clientId, modePaiement, telephonePaie
 }
 
 // Charge une vente complète (en-tête, vendeur, client, lignes).
-// v1 : ne regarde PAS qui la demande (voir SEC-02 dans ventes.routes.js).
+// Ne vérifie pas qui la demande : ce contrôle (SEC-02) est fait par les routes avec peutVoirVente().
 async function chargerVente(id) {
   const vente = await get(
     `SELECT v.*, u.nom AS vendeur, c.nom AS client_nom, c.telephone AS client_telephone, c.quartier AS client_quartier

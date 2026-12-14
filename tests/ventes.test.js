@@ -183,8 +183,12 @@ describe('Ventes', () => {
   });
 
   test('le bouton « Supprimer » est réservé à l’admin dans la page', async () => {
+    // Vente du caissier : il a le droit de voir la page (SEC-02), mais pas le bouton.
+    await caissier.post('/ventes').type('form').send({ produit_id: '5', quantite: '1', mode_paiement: 'especes' });
     const vente = await derniereVente();
     expect((await admin.get(`/ventes/${vente.id}`)).text).toContain('Supprimer cette vente');
-    expect((await caissier.get(`/ventes/${vente.id}`)).text).not.toContain('Supprimer cette vente');
+    const pageCaissier = await caissier.get(`/ventes/${vente.id}`);
+    expect(pageCaissier.statusCode).toBe(200);
+    expect(pageCaissier.text).not.toContain('Supprimer cette vente');
   });
 });
