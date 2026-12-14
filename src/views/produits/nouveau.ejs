@@ -1,0 +1,36 @@
+<%- include('../partials/header') %>
+
+<h1 class="h3 mb-3">Nouveau produit</h1>
+<% if (erreur) { %><div class="alert alert-danger"><%= erreur %></div><% } %>
+
+<form method="POST" action="/produits" class="col-md-6">
+  <div class="mb-3">
+    <label class="form-label" for="nom">Nom du produit</label>
+    <input class="form-control" id="nom" name="nom" maxlength="100" required value="<%= valeurs.nom || '' %>">
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="categorie">Catégorie</label>
+    <input class="form-control" id="categorie" name="categorie" list="categories" value="<%= valeurs.categorie || '' %>">
+    <datalist id="categories">
+      <option value="Alimentation"><option value="Hygiène"><option value="Quincaillerie"><option value="Boissons">
+    </datalist>
+  </div>
+  <div class="row">
+    <div class="col mb-3">
+      <label class="form-label" for="prix_fcfa">Prix (FCFA)</label>
+      <input class="form-control" id="prix_fcfa" name="prix_fcfa" type="number" min="0" step="1" required value="<%= valeurs.prix_fcfa || '' %>">
+    </div>
+    <div class="col mb-3">
+      <label class="form-label" for="stock">Stock initial</label>
+      <input class="form-control" id="stock" name="stock" type="number" min="0" step="1" required value="<%= valeurs.stock || '0' %>">
+    </div>
+    <div class="col mb-3">
+      <label class="form-label" for="seuil_alerte">Seuil d'alerte</label>
+      <input class="form-control" id="seuil_alerte" name="seuil_alerte" type="number" min="0" step="1" value="<%= valeurs.seuil_alerte || '5' %>">
+    </div>
+  </div>
+  <button class="btn btn-success" type="submit">Enregistrer</button>
+  <a class="btn btn-link" href="/produits">Annuler</a>
+</form>
+
+<%- include('../partials/footer') %>

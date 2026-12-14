@@ -1,0 +1,54 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Produits et stock</h1>
+  <% if (peutGerer) { %>
+    <a class="btn btn-success" href="/produits/nouveau">+ Nouveau produit</a>
+  <% } %>
+</div>
+
+<% if (message) { %><div class="alert alert-success"><%= message %></div><% } %>
+<% if (erreur) { %><div class="alert alert-danger"><%= erreur %></div><% } %>
+
+<% if (alertes.length) { %>
+  <div class="alert alert-warning">
+    <strong>Alerte de rupture :</strong>
+    <% alertes.forEach((p, i) => { %><%= p.nom %> (<%= p.stock %> restant<%= p.stock > 1 ? 's' : '' %>)<%= i < alertes.length - 1 ? ', ' : '' %><% }) %>
+  </div>
+<% } %>
+
+<form class="row g-2 mb-3" method="GET" action="/produits/recherche">
+  <div class="col-sm-8 col-md-6">
+    <input class="form-control" type="search" name="q" value="<%= recherche %>" placeholder="Rechercher un produit par son nom" aria-label="Rechercher">
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-success" type="submit">Rechercher</button></div>
+  <% if (recherche) { %><div class="col-auto"><a class="btn btn-link" href="/produits">Tout afficher</a></div><% } %>
+</form>
+
+<% if (recherche) { %>
+  <p class="text-muted"><%= produits.length %> résultat<%= produits.length > 1 ? 's' : '' %> pour « <%= recherche %> »</p>
+<% } %>
+
+<div class="table-responsive">
+  <table class="table table-striped align-middle bg-white">
+    <thead>
+      <tr><th>Produit</th><th>Catégorie</th><th class="text-end">Prix</th><th class="text-end">Stock</th><th></th></tr>
+    </thead>
+    <tbody>
+      <% produits.forEach((p) => { %>
+        <tr class="<%= enRupture(p) ? 'table-warning' : '' %>">
+          <td><%= p.nom %></td>
+          <td><%= p.categorie || '—' %></td>
+          <td class="text-end"><%= fcfa(p.prix_fcfa) %></td>
+          <td class="text-end"><%= p.stock %><% if (enRupture(p)) { %> <span class="badge bg-warning text-dark">rupture</span><% } %></td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/produits/<%= p.id %>/modifier">Fiche</a></td>
+        </tr>
+      <% }) %>
+      <% if (!produits.length) { %>
+        <tr><td colspan="5" class="text-center text-muted">Aucun produit.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/footer') %>
