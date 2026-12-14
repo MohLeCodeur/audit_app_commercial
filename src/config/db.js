@@ -10,6 +10,7 @@
 //   journal       qui a fait quoi et quand
 const path = require('path');
 const sqlite3 = require('sqlite3').verbose();
+const bcrypt = require('bcryptjs');
 
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, '..', '..', 'gestcom.db');
 
@@ -22,8 +23,10 @@ CREATE TABLE IF NOT EXISTS utilisateurs (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   nom           TEXT NOT NULL,
   telephone     TEXT UNIQUE NOT NULL,
-  mot_de_passe  TEXT NOT NULL,            -- v1 : en clair (SEC-01), v2 : hash bcrypt
+  mot_de_passe  TEXT NOT NULL,            -- hash bcrypt (SEC-01 corrigée ; en clair dans la v1)
   role          TEXT NOT NULL CHECK (role IN ('admin', 'gerant', 'caissier')),
+  echecs_connexion INTEGER NOT NULL DEFAULT 0,   -- essais ratés consécutifs (SEC-01)
+  bloque_jusqu_a   TEXT,                         -- date ISO de fin de blocage (SEC-01)
   cree_le       TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -115,7 +118,12 @@ function all(sql, params = []) {
 const COLONNES_AJOUTEES = [
   { table: 'ventes', colonne: 'telephone_paiement', type: 'TEXT' },
   { table: 'ventes', colonne: 'reference_paiement', type: 'TEXT' },
+  { table: 'utilisateurs', colonne: 'echecs_connexion', type: 'INTEGER NOT NULL DEFAULT 0' },
+  { table: 'utilisateurs', colonne: 'bloque_jusqu_a', type: 'TEXT' },
 ];
+
+// Un hash bcrypt commence par $2a$, $2b$ ou $2y$ suivi du coût (ex. $2b$10$).
+const FORMAT_BCRYPT = /^\$2[aby]\$\d{2}\$/;
 
 async function migrer() {
   for (const { table, colonne, type } of COLONNES_AJOUTEES) {
@@ -123,6 +131,15 @@ async function migrer() {
     const colonnes = await all(`PRAGMA table_info(${table})`);
     if (!colonnes.some((c) => c.name === colonne)) {
       await run(`ALTER TABLE ${table} ADD COLUMN ${colonne} ${type}`);
+    }
+  }
+
+  // SEC-01 : une base créée avec la v1 contient des mots de passe en clair.
+  // On les remplace par leur hash bcrypt au démarrage : plus aucun mot de passe lisible.
+  const utilisateurs = await all('SELECT id, mot_de_passe FROM utilisateurs');
+  for (const u of utilisateurs) {
+    if (!FORMAT_BCRYPT.test(u.mot_de_passe)) {
+      await run('UPDATE utilisateurs SET mot_de_passe = ? WHERE id = ?', [await bcrypt.hash(u.mot_de_passe, 10), u.id]);
     }
   }
 }

@@ -1,0 +1,43 @@
+# sqlmap contre GestCom Mali v2 (develop après correction SEC-03, commit f9d3d44) — connecté en CAISSIER
+# Date : 2026-12-14 18:31 UTC — même commande que pour la v1
+
+[*] starting @ 18:31:19 /2026-12-14/
+
+[18:31:19] [WARNING] using '/tmp/s2' as the output directory
+
+[18:31:19] [INFO] testing connection to the target URL
+
+[18:31:19] [INFO] checking if the target is protected by some kind of WAF/IPS
+you provided a HTTP Cookie header value, while target URL provides its own cookies within HTTP Set-Cookie header which intersect with yours. Do you want to merge them in further requests? [Y/n] Y
+
+[18:31:19] [INFO] testing if the target URL content is stable
+
+[18:31:19] [INFO] target URL content is stable
+
+[18:31:19] [WARNING] heuristic (basic) test shows that GET parameter 'q' might not be SQL injectable
+
+[18:31:19] [INFO] testing for SQL injection on GET parameter 'q'
+
+[18:31:19] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause'
+
+[18:31:19] [WARNING] reflective value(s) found and filtering out
+
+[18:31:20] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (subquery - comment)'
+
+[18:31:20] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (comment)'
+
+[18:31:20] [INFO] testing 'Boolean-based blind - Parameter replace (original value)'
+
+[18:31:20] [INFO] testing 'Boolean-based blind - Parameter replace (DUAL)'
+
+[18:31:20] [INFO] testing 'Boolean-based blind - Parameter replace (CASE)'
+
+[18:31:20] [INFO] testing 'SQLite AND boolean-based blind - WHERE or HAVING clause (JSON)'
+it is recommended to perform only basic UNION tests if there is not at least one other (potential) technique found. Do you want to reduce the number of requests? [Y/n] Y
+
+[18:31:20] [INFO] testing 'Generic UNION query (NULL) - 1 to 10 columns'
+
+[18:31:21] [WARNING] GET parameter 'q' does not seem to be injectable
+
+[18:31:21] [CRITICAL] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. Rerun without providing the option '--technique'. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'
+[*] ending @ 18:31:21 /2026-12-14/
