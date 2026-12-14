@@ -56,7 +56,7 @@ Une frontière de confiance est un endroit où une donnée passe d'une zone qu'o
 | M2 | E | Un caissier supprime une vente déjà encaissée | F2 | 2 | 3 | **6** | Élevée | Même cause que M1 ; l'argent de la vente disparaît des comptes | **SEC-02** |
 | M3 | S | Deviner le mot de passe de l'admin ou du gérant | F1 | 2 | 3 | **6** | Élevée | Mots de passe courts et partagés au Mali (ex. « admin123 ») ; aucune limite d'essais ; on obtient tous les droits | **SEC-01** (faille notée) |
 | M4 | I | Lire les mots de passe stockés en clair dans la base | F3 | 2 | 3 | **6** | Élevée | Le fichier `gestcom.db` est sur un PC partagé ; les mêmes mots de passe servent souvent pour Mobile Money | **SEC-01** |
-| M5 | T / I | Injection SQL dans la recherche de produits | F1, F3 | 2 | 3 | **6** | Élevée | Champ utilisé toute la journée par tous ; permet de lire ou modifier toute la base (dettes, prix, comptes) | **SEC-03** (faille notée) |
+| M5 | I | Injection SQL dans la recherche de produits | F1, F3 | 2 | 3 | **6** | Élevée | Champ utilisé toute la journée par tous ; permet de lire toute la base (mots de passe, dettes, ventes) — l'écriture s'est révélée impossible pendant l'audit | **SEC-03** (faille notée, [dossier](audit/sec-03.md)) |
 | M6 | S | Accepter une fausse confirmation Mobile Money (faux SMS montré par un client) | F5 | 2 | 3 | **6** | Élevée | Fraude courante au Mali ; pas d'attaque sur le code, mais une procédure à vérifier | Recommandation (guide du commerçant) |
 | M7 | D | Perte de données après une coupure de courant, sans sauvegarde | F4 | 2 | 3 | **6** | Élevée | Coupures fréquentes ; perte du carnet de dettes = argent non récupérable | Recommandation (sauvegarde automatique) |
 | M8 | I | Un caissier consulte la facture ou les dettes d'un client qui n'est pas le sien en changeant l'identifiant dans l'adresse (IDOR) | F2 | 2 | 2 | 4 | Moyenne | Données personnelles exposées (loi 2013-015), sans perte d'argent directe | **SEC-02** |
@@ -73,6 +73,6 @@ Une frontière de confiance est un endroit où une donnée passe d'une zone qu'o
 | --- | --- | --- | --- |
 | **SEC-02** Contrôle d'accès | M1, M2, M8 | 9 (critique) | Menace la plus grave pour un commerçant : la fraude interne du caissier |
 | **SEC-01** Authentification | M3, M4 | 6 (élevée) | Un mot de passe volé donne tous les droits, et les habitudes de mots de passe sont faibles |
-| **SEC-03** Injection SQL | M5 | 6 (élevée) | Une seule faille suffit pour lire ou modifier toute la base |
+| **SEC-03** Injection SQL | M5 | 6 (élevée) | Une seule faille suffit pour lire toute la base, y compris le mot de passe du patron |
 
 M6 et M7 ont aussi une priorité élevée, mais elles ne se corrigent pas dans le code. Elles sont traitées par des recommandations dans le guide du commerçant (vérifier chaque paiement dans l'application Orange Money ou Moov Money, sauvegarde automatique quotidienne).

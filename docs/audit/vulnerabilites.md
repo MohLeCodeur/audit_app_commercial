@@ -6,7 +6,7 @@ Responsable : Kelly (issue #14)
 | --- | --- | --- | --- | --- | --- | --- |
 | SEC-01 | A07 Authentification | | | | Ouverte | |
 | SEC-02 | A01 Contrôle d'accès | | | | Ouverte | |
-| SEC-03 | A03 Injection SQL | | | | Ouverte | |
+| SEC-03 | A03 Injection SQL | `src/routes/produits.routes.js` l. 69, `GET /produits/recherche` ([dossier](sec-03.md)) | 2 × 3 = 6 | 6,5 `AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N` | Corrigée | `5401b65` (test rouge `92d272e`) |
 | SEC-04 | A03 XSS | | | | Ouverte | |
 | SEC-05 | A01 CSRF | | | | Ouverte | |
 | SEC-06 | A05 Mauvaise configuration | `src/app.js` (secret de session) | | | Ouverte | |
