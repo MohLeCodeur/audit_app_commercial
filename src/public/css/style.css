@@ -5,3 +5,8 @@ body {
 .card:hover {
   border-color: #198754;
 }
+
+/* Module clients : champ montant du remboursement */
+.champ-montant {
+  max-width: 8rem;
+}

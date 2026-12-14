@@ -36,12 +36,6 @@ const router = express.Router();
 
 router.use(requireRole('admin', 'gerant'));
 
-// Montant en FCFA sans décimales : 17500 -> « 17 500 FCFA »
-const formatFcfa = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
-function fcfa(montant) {
-  return `${formatFcfa.format(Number(montant) || 0).replace(/\s/g, ' ')} FCFA`;
-}
-
 const MESSAGES = new Map([
   ['ajout', 'Client ajouté.'],
   ['dette', 'Dette ajoutée au carnet.'],
@@ -62,7 +56,7 @@ async function afficherFiche(req, res, id, { erreur = null, statut = 200 } = {})
     historique,
     erreur,
     message: MESSAGES.get(req.query.ok) || null,
-    fcfa,
+
   });
 }
 
@@ -71,7 +65,7 @@ router.get('/', async (req, res, next) => {
     const q = typeof req.query.q === 'string' ? req.query.q : '';
     const clients = await listerClients(q);
     const totalDu = clients.reduce((s, c) => s + c.reste_fcfa, 0);
-    res.render('clients/liste', { titre: 'Clients et crédits', clients, totalDu, q, fcfa });
+    res.render('clients/liste', { titre: 'Clients et crédits', clients, totalDu, q });
   } catch (err) {
     next(err);
   }
@@ -101,7 +95,7 @@ router.get('/credits', async (req, res, next) => {
   try {
     const credits = await listerCreditsOuverts();
     const totalReste = credits.reduce((s, c) => s + c.reste_fcfa, 0);
-    res.render('clients/credits', { titre: 'Carnet de dettes', credits, totalReste, fcfa });
+    res.render('clients/credits', { titre: 'Carnet de dettes', credits, totalReste });
   } catch (err) {
     next(err);
   }

@@ -5,7 +5,8 @@
 
 <% if (erreur) { %><div class="alert alert-danger"><%= erreur %></div><% } %>
 
-<form method="post" action="/clients" class="card card-body bg-white" style="max-width: 32rem">
+<form method="post" action="/clients" class="card card-body bg-white col-md-6">
+  <%- include('../partials/csrf') %>
   <div class="mb-3">
     <label class="form-label" for="nom">Nom et prénom *</label>
     <input class="form-control" id="nom" name="nom" required minlength="2" maxlength="100" value="<%= valeurs.nom || '' %>">

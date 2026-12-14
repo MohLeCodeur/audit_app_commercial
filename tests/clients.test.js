@@ -1,7 +1,7 @@
 // Tests fonctionnels du module clients et crédits (issue #7). Base SQLite en mémoire.
 process.env.DB_PATH = ':memory:';
 
-const request = require('supertest');
+const { connecter } = require('./helpers/session');
 const app = require('../src/app');
 const { db, initDb } = require('../src/config/db');
 const { seed } = require('../src/config/seed');
@@ -18,8 +18,7 @@ let gerant;
 beforeAll(async () => {
   await initDb();
   await seed();
-  gerant = request.agent(app);
-  await gerant.post('/auth/login').type('form').send({ telephone: '70000002', mot_de_passe: 'gerant123' });
+  gerant = await connecter(app, '70000002', 'gerant123');
 });
 
 async function creerClient(donnees) {
@@ -165,5 +164,20 @@ describe('normaliserTelephone', () => {
     ['', null],
   ])('%s -> %s', (entree, attendu) => {
     expect(normaliserTelephone(entree)).toBe(attendu);
+  });
+});
+
+describe('Protection CSRF du module clients', () => {
+  test('un formulaire envoyé sans jeton CSRF est refusé', async () => {
+    const sansJeton = await connecter(app, '70000002', 'gerant123');
+    sansJeton.set('X-CSRF-Token', '');
+    const res = await sansJeton.post('/clients').type('form').send({ nom: 'Client pirate' });
+    expect(res.statusCode).toBe(403);
+    expect(await get("SELECT id FROM clients WHERE nom = 'Client pirate'")).toBeUndefined();
+  });
+
+  test('les formulaires de la fiche contiennent le jeton CSRF', async () => {
+    const res = await gerant.get('/clients/1');
+    expect(res.text.match(/name="_csrf"/g).length).toBeGreaterThanOrEqual(2);
   });
 });

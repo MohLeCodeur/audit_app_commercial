@@ -43,7 +43,8 @@
           <td>
             <% if (cr.reste_fcfa > 0) { %>
               <form class="d-flex gap-1" method="post" action="/clients/credits/<%= cr.id %>/rembourser">
-                <input class="form-control form-control-sm" style="max-width: 8rem" name="montant" inputmode="numeric" pattern="[0-9 ]*" required placeholder="Montant">
+                <%- include('../partials/csrf') %>
+                <input class="form-control form-control-sm champ-montant" name="montant" inputmode="numeric" pattern="[0-9 ]*" required placeholder="Montant">
                 <button class="btn btn-sm btn-success" type="submit">Encaisser</button>
               </form>
             <% } else { %>
@@ -75,6 +76,7 @@
     <h2 class="h5">Reprendre une dette du cahier</h2>
     <p class="small text-muted">Pour une dette notée dans l'ancien carnet papier. Les ventes à crédit faites dans l'application s'ajoutent toutes seules.</p>
     <form method="post" action="/clients/<%= client.id %>/dettes" class="card card-body bg-white">
+      <%- include('../partials/csrf') %>
       <div class="mb-2">
         <label class="form-label" for="montant">Montant (FCFA) *</label>
         <input class="form-control" id="montant" name="montant" inputmode="numeric" pattern="[0-9 ]*" required>
