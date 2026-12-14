@@ -28,15 +28,27 @@ git clone https://github.com/<pseudo-moh>/gestcom-mali-securite.git
 cd gestcom-mali-securite
 npm install
 cp .env.example .env      # sous Windows : copy .env.example .env
+npm run seed              # crée les comptes de test et des produits
 npm run dev               # ou : npm start
 ```
 
 Ouvrir http://localhost:3000
 
+## Comptes de test (base locale uniquement)
+
+| Rôle | Téléphone | Mot de passe |
+| --- | --- | --- |
+| Admin | 70000001 | admin123 |
+| Gérant | 70000002 | gerant123 |
+| Caissier | 70000003 | caisse123 |
+
+> Mots de passe faibles et stockés en clair : c'est la faille volontaire SEC-01 de la v1.
+
 ## Commandes utiles
 
 | Commande | Rôle |
 | --- | --- |
+| `npm run seed` | Remplit la base locale (comptes de test, produits) |
 | `npm run dev` | Démarre le serveur avec rechargement automatique |
 | `npm test` | Lance les tests (Jest + Supertest) |
 | `npm run lint` | Analyse statique ESLint + eslint-plugin-security |
