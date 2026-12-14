@@ -1,8 +1,8 @@
 PREUVE SEC-01 — ROUGE
 ============================================================
-Date       : 2026-12-14 15:23:47 UTC
-Branche    : fix/sec-01-auth
-Commit     : 0c1c455 Merge pull request #36 from MohLeCodeur/docs/preuves-tests
+Date       : 2026-12-14 18:45:18 UTC
+Branche    : fix/sec-01-auth (fusionnée par la PR #37)
+Commit     : 6796d81 test(sec-01): mots de passe en clair et essais illimités - rouge (#15)
 Tag        : aucun
 Commande   : npm test -- sec-01
 

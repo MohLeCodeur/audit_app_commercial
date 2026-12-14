@@ -15,9 +15,23 @@ L'ordre des deux commits dans l'historique Git est la preuve que le test a été
 
 | Faille | OWASP | Test d'attaque | Nb tests | Commit rouge | Commit vert | Preuve rouge | Preuve verte | Statut |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SEC-01 | A07 Authentification | `tests/securite/sec-01.test.js` | — | — | — | — | — | À faire (Moh, #15) |
+| SEC-01 | A07 Authentification | [`tests/securite/sec-01.test.js`](../../tests/securite/sec-01.test.js) | 3 | `6796d81` | `580c97d` | [txt](sec-01-rouge.txt) · [image](sec-01-rouge.png) | [txt](sec-01-vert.txt) · [image](sec-01-vert.png) | ✅ Corrigée (#15, PR #37) |
 | SEC-02 | A01 Contrôle d'accès | [`tests/securite/sec-02.test.js`](../../tests/securite/sec-02.test.js) | 9 | `04be841` | `9afda27` | [txt](sec-02-rouge.txt) | [txt](sec-02-vert.txt) | ✅ Corrigée (#16) |
 | SEC-03 | A03 Injection SQL | [`tests/securite/sec-03.test.js`](../../tests/securite/sec-03.test.js) | 4 | `92d272e` | `5401b65` | [txt](sec-03-rouge.txt) · [image](sec-03-rouge.png) | [txt](sec-03-vert.txt) · [image](sec-03-vert.png) | ✅ Corrigée (#17, PR #31) |
+
+### SEC-01 — détail
+
+| Test d'attaque | v1 (`6796d81`) | v2 (`580c97d`) |
+| --- | --- | --- |
+| Le mot de passe de l'admin n'est pas stocké en clair (hash bcrypt) | ✕ la base contient `admin123` | ✓ `$2b$10$…` |
+| 5 essais ratés, puis le bon mot de passe : connexion refusée (429) | ✕ connexion réussie (302 vers le tableau de bord) | ✓ 429 « Compte bloqué » |
+| Non-régression : un caissier se connecte normalement | ✓ | ✓ |
+
+Le troisième test vérifie que la correction ne casse pas l'usage normal.
+
+![SEC-01 rouge](sec-01-rouge.png)
+
+![SEC-01 vert](sec-01-vert.png)
 
 ### SEC-03 — détail
 

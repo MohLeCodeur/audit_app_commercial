@@ -1,8 +1,8 @@
 PREUVE SEC-01 — VERT
 ============================================================
-Date       : 2026-12-14 18:25:09 UTC
-Branche    : fix/sec-01-auth
-Commit     : 6796d81 test(sec-01): mots de passe en clair et essais illimités - rouge (#15)
+Date       : 2026-12-14 18:45:06 UTC
+Branche    : fix/sec-01-auth (fusionnée par la PR #37)
+Commit     : 580c97d fix(sec-01): mots de passe hachés avec bcrypt et blocage du compte après 5 essais ratés (#15)
 Tag        : aucun
 Commande   : npm test -- sec-01
 
