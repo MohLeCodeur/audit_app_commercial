@@ -1,0 +1,15 @@
+PREUVE SEC-03 — VERT
+============================================================
+Date       : 2026-12-14 13:19:11 UTC
+Branche    : fix/sec-03-injection
+Commit     : 5401b65 fix(sec-03): requête paramétrée dans la recherche de produits (#17)
+Tag        : aucun
+Commande   : npm test -- sec-03
+
+✓ PASSE   ' OR '1'='1 ne renvoie aucun produit (la saisie reste du texte)
+✓ PASSE   UNION SELECT ne permet pas de lire les mots de passe des utilisateurs
+✓ PASSE   une injection booléenne ne permet pas de deviner le contenu de la base
+✓ PASSE   une recherche légitime avec une apostrophe fonctionne (Huile d'arachide)
+
+Tests : 4 réussi(s), 0 échoué(s), 4 au total
+Conclusion : VERT — l’attaque échoue, la faille est corrigée dans cette version.
