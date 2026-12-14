@@ -5,6 +5,7 @@ const request = require('supertest');
 const app = require('../src/app');
 const { initDb } = require('../src/config/db');
 const { seed } = require('../src/config/seed');
+const { connecter } = require('./helpers/session');
 
 beforeAll(async () => {
   await initDb();
@@ -35,8 +36,7 @@ describe('GestCom Mali — routes de base', () => {
   test.each(['/produits', '/ventes', '/clients', '/dashboard'])(
     '%s répond 200 une fois connecté',
     async (url) => {
-      const agent = request.agent(app);
-      await agent.post('/auth/login').type('form').send({ telephone: '70000003', mot_de_passe: 'caisse123' });
+      const agent = await connecter(app, '70000003', 'caisse123');
       const res = await agent.get(url);
       expect(res.statusCode).toBe(200);
     }

@@ -1,16 +1,12 @@
 // Tests fonctionnels des ventes, factures et paiements (issue #6). Base SQLite en mémoire.
 process.env.DB_PATH = ':memory:';
 
-const request = require('supertest');
 const app = require('../src/app');
 const { initDb, run, get, all } = require('../src/config/db');
 const { seed } = require('../src/config/seed');
+const { connecter: connecterAgent } = require('./helpers/session');
 
-async function connecter(telephone, motDePasse) {
-  const agent = request.agent(app);
-  await agent.post('/auth/login').type('form').send({ telephone, mot_de_passe: motDePasse });
-  return agent;
-}
+const connecter = (telephone, motDePasse) => connecterAgent(app, telephone, motDePasse);
 
 const produit = (nom) => get('SELECT * FROM produits WHERE nom = ?', [nom]);
 const derniereVente = () => get('SELECT * FROM ventes ORDER BY id DESC LIMIT 1');

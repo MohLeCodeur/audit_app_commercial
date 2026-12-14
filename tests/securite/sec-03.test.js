@@ -5,10 +5,10 @@
 // Lancer uniquement ces tests : npm test -- sec-03
 process.env.DB_PATH = ':memory:';
 
-const request = require('supertest');
 const app = require('../../src/app');
 const { initDb, run } = require('../../src/config/db');
 const { seed } = require('../../src/config/seed');
+const { connecter } = require('../helpers/session');
 
 let caissier;
 
@@ -22,8 +22,7 @@ beforeAll(async () => {
     1500,
     20,
   ]);
-  caissier = request.agent(app);
-  await caissier.post('/auth/login').type('form').send({ telephone: '70000003', mot_de_passe: 'caisse123' });
+  caissier = await connecter(app, '70000003', 'caisse123');
 });
 
 describe('SEC-03 : la recherche de produits résiste à l’injection SQL', () => {

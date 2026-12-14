@@ -2,16 +2,12 @@
 // Ces tests vérifient l'usage normal ; les tests d'attaque sont dans tests/securite/.
 process.env.DB_PATH = ':memory:';
 
-const request = require('supertest');
 const app = require('../src/app');
 const { initDb, get, all } = require('../src/config/db');
 const { seed } = require('../src/config/seed');
+const { connecter: connecterAgent } = require('./helpers/session');
 
-async function connecter(telephone, motDePasse) {
-  const agent = request.agent(app);
-  await agent.post('/auth/login').type('form').send({ telephone, mot_de_passe: motDePasse });
-  return agent;
-}
+const connecter = (telephone, motDePasse) => connecterAgent(app, telephone, motDePasse);
 
 let admin;
 let gerant;
