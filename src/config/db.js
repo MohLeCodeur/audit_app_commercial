@@ -82,6 +82,17 @@ CREATE TABLE IF NOT EXISTS journal (
   date_action     TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Journal en lecture seule (issue #8, menace M9 « répudiation ») : une fois écrite, une ligne
+-- ne peut plus être modifiée ni effacée, même par l'admin. On ne peut qu'ajouter.
+CREATE TRIGGER IF NOT EXISTS journal_sans_modification BEFORE UPDATE ON journal
+BEGIN
+  SELECT RAISE(ABORT, 'Le journal est en lecture seule');
+END;
+CREATE TRIGGER IF NOT EXISTS journal_sans_suppression BEFORE DELETE ON journal
+BEGIN
+  SELECT RAISE(ABORT, 'Le journal est en lecture seule');
+END;
+
 CREATE INDEX IF NOT EXISTS idx_produits_nom ON produits(nom);
 CREATE INDEX IF NOT EXISTS idx_ventes_date ON ventes(date_vente);
 CREATE INDEX IF NOT EXISTS idx_ventes_utilisateur ON ventes(utilisateur_id);
