@@ -1,0 +1,63 @@
+# Règles Semgrep écrites pour l'audit de GestCom Mali (issue #11).
+# Lancer : semgrep --config docs/audit/semgrep-gestcom.yml src/
+# Chaque règle vise une faille du modèle de menaces ; elles sont rejouées sur la v1 et la v2 (issue #21).
+rules:
+  - id: gestcom-sec03-injection-sql
+    message: >-
+      SEC-03 : une donnée envoyée par le navigateur (req.query / req.body / req.params) arrive dans le texte
+      d'une requête SQL. Utiliser une requête paramétrée (?) et passer la valeur dans le tableau de paramètres.
+    severity: ERROR
+    languages: [javascript]
+    metadata: { owasp: "A03:2021 Injection", cwe: "CWE-89" }
+    mode: taint
+    pattern-sources:
+      - pattern: req.query.$X
+      - pattern: req.body.$X
+      - pattern: req.params.$X
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: db.all($SQL, ...)
+              - pattern: db.get($SQL, ...)
+              - pattern: db.run($SQL, ...)
+              - pattern: db.exec($SQL, ...)
+              - pattern: all($SQL, ...)
+              - pattern: get($SQL, ...)
+              - pattern: run($SQL, ...)
+          - focus-metavariable: $SQL
+    # Première version de la règle : « $DB.get(...) » signalait aussi MESSAGES.get(req.query.ok)
+    # (simple lecture dans un Map, pas du SQL). Faux positif corrigé en visant l'objet db.
+
+  - id: gestcom-sec01-mot-de-passe-compare-en-clair
+    message: >-
+      SEC-01 : le mot de passe est comparé directement dans la requête SQL, donc il est stocké en clair.
+      Stocker un hash bcrypt et comparer avec bcrypt.compare().
+    severity: ERROR
+    languages: [javascript]
+    metadata: { owasp: "A07:2021 / A02:2021", cwe: "CWE-256" }
+    pattern-regex: "WHERE[^'\"`]*mot_de_passe\\s*=\\s*\\?"
+
+  - id: gestcom-sec02-requirerole-laisse-tout-passer
+    message: >-
+      SEC-02 : requireRole() appelle next() sans vérifier le rôle de la session. Toutes les routes
+      « réservées » sont ouvertes à tout utilisateur connecté.
+    severity: ERROR
+    languages: [javascript]
+    metadata: { owasp: "A01:2021 Broken Access Control", cwe: "CWE-862" }
+    pattern: |
+      function requireRole(...) {
+        return ($REQ, $RES, $NEXT) => $NEXT();
+      }
+
+  - id: gestcom-secret-de-session-ecrit-dans-le-code
+    message: >-
+      Secret de session de secours écrit dans le code : quiconque lit le dépôt peut fabriquer des sessions.
+      Exiger SESSION_SECRET dans .env.
+    severity: WARNING
+    languages: [javascript]
+    metadata: { owasp: "A05:2021 Security Misconfiguration", cwe: "CWE-798" }
+    pattern-either:
+      - pattern: |
+          session({ ..., secret: process.env.$X || "$S", ... })
+      - pattern: |
+          session({ ..., secret: process.env.$X || '$S', ... })

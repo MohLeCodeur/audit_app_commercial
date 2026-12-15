@@ -1,0 +1,10 @@
+# gitleaks 8.24.3 — recherche de secrets dans tout l'historique Git
+# Commande : gitleaks git . --redact -v   (dépôt cloné le 2026-12-15)
+
+28 commits scanned.
+no leaks found
+
+Aucun mot de passe, clé ou fichier .env n'a été commité. Le .gitignore exclut .env et *.db depuis le premier commit.
+Remarque : le secret de session de secours de la v1 ('gestcom-secret-123') n'est pas reconnu par les règles
+génériques de gitleaks (chaîne trop courte et non aléatoire) ; il a été trouvé par la revue de code et par
+la règle Semgrep gestcom-secret-de-session-ecrit-dans-le-code.

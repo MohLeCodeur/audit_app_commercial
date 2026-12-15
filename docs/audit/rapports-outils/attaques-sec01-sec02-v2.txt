@@ -1,0 +1,43 @@
+# Mêmes attaques contre GestCom Mali v2 (develop après les corrections SEC-01 et SEC-02)
+# Date : 2026-12-15 — application locale http://localhost:3200, base neuve (npm run seed)
+# Les requêtes envoient le jeton CSRF (durcissement) pour que seuls les contrôles SEC-01/SEC-02 soient testés.
+
+================================================================
+SEC-01 — étape 1 : contenu de la table utilisateurs
+================================================================
+id | telephone | mot_de_passe                       | role
+1  | 70000001  | $2b$10$JnWYydV.zL6ATviBpb42ee…     | admin
+2  | 70000002  | $2b$10$lIMh9sepD/xZVSA.xQpII.…     | gerant
+3  | 70000003  | $2b$10$5m62eJ.b7s3l1Jij2VKqle…     | caissier
+=> uniquement des hash bcrypt (irréversibles, salés).
+
+================================================================
+SEC-01 — étape 2 : même dictionnaire sur l'admin
+================================================================
+essai 1 : 123456 -> 401
+essai 2 : password -> 401
+essai 3 : azerty -> 401
+essai 4 : 000000 -> 401
+essai 5 : 111111 -> 401
+essai 6 : bamako -> 429
+essai 7 : bamako2026 -> 429
+essai 8 : mali2026 -> 429
+essai 9 : boutique -> 429
+essai 10 : gestcom -> 429
+essai 11 : moussa -> 429
+essai 12 : traore -> 429
+essai 13 : moussa123 -> 429
+essai 14 : admin -> 429
+essai 15 : admin2026 -> 429
+essai 16 : admin123 -> 429   <= le BON mot de passe est refusé : compte bloqué 15 min
+=> l'attaque est arrêtée après 5 essais ; le blocage est inscrit dans le journal.
+
+================================================================
+SEC-02 — mêmes attaques avec le compte caissier
+================================================================
+gérant : vente n°1 enregistrée -> 302 /ventes/1
+A. POST /produits/1/prix (prix_fcfa=1000) -> 403   ; prix en base : 17500 (inchangé)
+B. GET /ventes/1                          -> 403
+B. GET /factures/1                        -> 403 (page « Accès refusé », pas de PDF)
+C. POST /ventes/1/supprimer               -> 403   ; nombre de ventes : 1 (vente conservée)
+=> le serveur vérifie le rôle et le propriétaire ; plus aucune attaque ne passe.
