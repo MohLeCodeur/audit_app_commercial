@@ -1,0 +1,118 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Tableau de bord</h1>
+  <a class="btn btn-outline-secondary" href="/dashboard/journal">Journal d'activité</a>
+</div>
+
+<% if (alertesSecurite.nb > 0) { %>
+  <div class="alert alert-danger">
+    <strong>Sécurité :</strong> <%= alertesSecurite.nb %> tentative(s) de connexion bloquée(s) ces 7 derniers jours.
+    <a href="/dashboard/journal?action=blocage_compte">Voir le journal</a>
+  </div>
+<% } %>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card card-body">
+      <div class="text-muted small">Ventes du jour</div>
+      <div class="fs-4 fw-bold"><%= fcfa(jour.total) %></div>
+      <div class="small"><%= jour.nb %> vente(s)<% if (jour.a_credit > 0) { %> · dont <%= fcfa(jour.a_credit) %> à crédit<% } %></div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-body">
+      <div class="text-muted small">Ventes du mois</div>
+      <div class="fs-4 fw-bold"><%= fcfa(mois.total) %></div>
+      <div class="small"><%= mois.nb %> vente(s)</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-body">
+      <div class="text-muted small">Dettes clients en cours</div>
+      <div class="fs-4 fw-bold text-danger"><%= fcfa(dettes.reste) %></div>
+      <div class="small"><%= dettes.nb_clients %> client(s) débiteur(s)</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-body">
+      <div class="text-muted small">Produits à commander</div>
+      <div class="fs-4 fw-bold <%= ruptures.length ? 'text-warning' : '' %>"><%= ruptures.length %></div>
+      <div class="small">stock au niveau d'alerte ou en dessous</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <h2 class="h5">Ventes des 7 derniers jours</h2>
+    <table class="table table-sm bg-white">
+      <thead><tr><th>Jour</th><th class="text-end">Ventes</th><th class="text-end">Total</th></tr></thead>
+      <tbody>
+        <% septJours.forEach((j) => { %>
+          <tr><td><%= j.jour %></td><td class="text-end"><%= j.nb %></td><td class="text-end"><%= fcfa(j.total) %></td></tr>
+        <% }) %>
+        <% if (!septJours.length) { %><tr><td colspan="3" class="text-muted text-center">Aucune vente cette semaine.</td></tr><% } %>
+      </tbody>
+    </table>
+
+    <h2 class="h5 mt-4">Paiements du mois</h2>
+    <table class="table table-sm bg-white">
+      <thead><tr><th>Mode</th><th class="text-end">Ventes</th><th class="text-end">Total</th></tr></thead>
+      <tbody>
+        <% paiementsMois.forEach((p) => { %>
+          <tr><td><%= modes[p.mode_paiement] || p.mode_paiement %></td><td class="text-end"><%= p.nb %></td><td class="text-end"><%= fcfa(p.total) %></td></tr>
+        <% }) %>
+        <% if (!paiementsMois.length) { %><tr><td colspan="3" class="text-muted text-center">Aucune vente ce mois-ci.</td></tr><% } %>
+      </tbody>
+    </table>
+
+    <h2 class="h5 mt-4">Vendeurs aujourd'hui</h2>
+    <table class="table table-sm bg-white">
+      <thead><tr><th>Vendeur</th><th class="text-end">Ventes</th><th class="text-end">Total</th></tr></thead>
+      <tbody>
+        <% vendeursJour.forEach((v) => { %>
+          <tr><td><%= v.nom %></td><td class="text-end"><%= v.nb %></td><td class="text-end"><%= fcfa(v.total) %></td></tr>
+        <% }) %>
+        <% if (!vendeursJour.length) { %><tr><td colspan="3" class="text-muted text-center">Aucune vente aujourd'hui.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="col-lg-6">
+    <h2 class="h5">Produits à commander</h2>
+    <table class="table table-sm bg-white">
+      <thead><tr><th>Produit</th><th class="text-end">Stock</th><th class="text-end">Seuil</th></tr></thead>
+      <tbody>
+        <% ruptures.forEach((p) => { %>
+          <tr class="<%= p.stock === 0 ? 'table-danger' : 'table-warning' %>"><td><%= p.nom %></td><td class="text-end"><%= p.stock %></td><td class="text-end"><%= p.seuil_alerte %></td></tr>
+        <% }) %>
+        <% if (!ruptures.length) { %><tr><td colspan="3" class="text-muted text-center">Aucun produit en rupture.</td></tr><% } %>
+      </tbody>
+    </table>
+
+    <h2 class="h5 mt-4">Plus grosses dettes</h2>
+    <table class="table table-sm bg-white">
+      <thead><tr><th>Client</th><th>Téléphone</th><th>Échéance</th><th class="text-end">Reste dû</th></tr></thead>
+      <tbody>
+        <% debiteurs.forEach((d) => { %>
+          <tr><td><a href="/clients/<%= d.id %>"><%= d.nom %></a></td><td><%= d.telephone || '—' %></td><td><%= d.prochaine_echeance || '—' %></td><td class="text-end"><%= fcfa(d.reste) %></td></tr>
+        <% }) %>
+        <% if (!debiteurs.length) { %><tr><td colspan="4" class="text-muted text-center">Aucune dette en cours.</td></tr><% } %>
+      </tbody>
+    </table>
+
+    <h2 class="h5 mt-4">Produits les plus vendus ce mois-ci</h2>
+    <table class="table table-sm bg-white">
+      <thead><tr><th>Produit</th><th class="text-end">Quantité</th><th class="text-end">Total</th></tr></thead>
+      <tbody>
+        <% meilleursProduits.forEach((p) => { %>
+          <tr><td><%= p.nom %></td><td class="text-end"><%= p.quantite %></td><td class="text-end"><%= fcfa(p.total) %></td></tr>
+        <% }) %>
+        <% if (!meilleursProduits.length) { %><tr><td colspan="3" class="text-muted text-center">Aucune vente ce mois-ci.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
