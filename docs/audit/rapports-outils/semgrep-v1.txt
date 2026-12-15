@@ -1,0 +1,53 @@
+# Semgrep 1.189.0 — règles docs/audit/semgrep-gestcom.yml — GestCom Mali v1 (d32a613)
+# Commande : semgrep --config docs/audit/semgrep-gestcom.yml src/
+
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 26 files tracked by git with 4 Code rules:
+  Scanning 11 files with 4 js rules.
+┌─────────────────┐
+│ 4 Code Findings │
+└─────────────────┘
+    src/app.js
+    ❯❱ gestcom-secret-de-session-ecrit-dans-le-code
+          ❰❰ Blocking ❱❱
+          Secret de session de secours écrit dans le code : quiconque lit le dépôt peut fabriquer des
+          sessions. Exiger SESSION_SECRET dans .env.                                                 
+           27┆ session({
+           28┆   secret: process.env.SESSION_SECRET || 'gestcom-secret-123',
+           29┆   resave: false,
+           30┆   saveUninitialized: false,
+           31┆ })
+    src/middlewares/auth.js
+   ❯❯❱ gestcom-sec02-requirerole-laisse-tout-passer
+          ❰❰ Blocking ❱❱
+          SEC-02 : requireRole() appelle next() sans vérifier le rôle de la session. Toutes les routes «
+          réservées » sont ouvertes à tout utilisateur connecté.                                        
+           15┆ function requireRole(...rolesAutorises) {
+           16┆   return (req, res, next) => next();
+           17┆ }
+    src/routes/auth.routes.js
+   ❯❯❱ gestcom-sec01-mot-de-passe-compare-en-clair
+          ❰❰ Blocking ❱❱
+          SEC-01 : le mot de passe est comparé directement dans la requête SQL, donc il est stocké en clair.
+          Stocker un hash bcrypt et comparer avec bcrypt.compare().                                         
+           25┆ 'SELECT id, nom, role FROM utilisateurs WHERE telephone = ? AND mot_de_passe = ?',
+    src/routes/produits.routes.js
+   ❯❯❱ gestcom-sec03-injection-sql
+          ❰❰ Blocking ❱❱
+          SEC-03 : une donnée envoyée par le navigateur (req.query / req.body / req.params) arrive dans le   
+          texte d'une requête SQL. Utiliser une requête paramétrée (?) et passer la valeur dans le tableau de
+          paramètres.                                                                                        
+           71┆ db.all(sql, async (err, produits) => {
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 4 (4 blocking)
+ • Rules run: 4
+ • Targets scanned: 11
+ • Parsed lines: ~100.0%
+ • Scan was limited to files tracked by git
+ • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+Ran 4 rules on 11 files: 4 findings.

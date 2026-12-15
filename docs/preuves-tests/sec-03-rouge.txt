@@ -1,0 +1,19 @@
+PREUVE SEC-03 — ROUGE
+============================================================
+Date       : 2026-12-14 13:19:03 UTC
+Branche    : fix/sec-03-injection
+Commit     : 92d272e test(sec-03): injection SQL dans la recherche - rouge (#17)
+Tag        : aucun
+Commande   : npm test -- sec-03
+
+✕ ÉCHOUE  ' OR '1'='1 ne renvoie aucun produit (la saisie reste du texte)
+            → Expected substring: not "Riz parfumé 25 kg"
+✕ ÉCHOUE  UNION SELECT ne permet pas de lire les mots de passe des utilisateurs
+            → Expected substring: not "admin123"
+✕ ÉCHOUE  une injection booléenne ne permet pas de deviner le contenu de la base
+            → Expected substring: not "Riz parfumé 25 kg"
+✕ ÉCHOUE  une recherche légitime avec une apostrophe fonctionne (Huile d'arachide)
+            → Expected: 200 Received: 500
+
+Tests : 0 réussi(s), 4 échoué(s), 4 au total
+Conclusion : ROUGE — la faille est présente dans cette version.

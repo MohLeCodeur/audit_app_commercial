@@ -1,0 +1,112 @@
+<%- include('../partials/header') %>
+
+<p><a href="/clients">&larr; Tous les clients</a></p>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1"><%= client.nom %></h1>
+    <div class="text-muted">
+      Téléphone : <%= client.telephone || '—' %> · Quartier : <%= client.quartier || '—' %>
+    </div>
+  </div>
+  <div class="text-end">
+    <div class="small text-muted">Reste à payer</div>
+    <div class="h4 mb-0 <%= client.totaux.reste > 0 ? 'text-danger' : 'text-success' %>"><%= fcfa(client.totaux.reste) %></div>
+  </div>
+</div>
+
+<% if (message) { %><div class="alert alert-success"><%= message %></div><% } %>
+<% if (erreur) { %><div class="alert alert-danger"><%= erreur %></div><% } %>
+
+<h2 class="h5">Dettes</h2>
+<div class="table-responsive">
+  <table class="table align-middle bg-white">
+    <thead>
+      <tr><th>N°</th><th>Origine</th><th>Échéance</th><th class="text-end">Montant</th><th class="text-end">Remboursé</th><th class="text-end">Reste</th><th>Remboursement</th></tr>
+    </thead>
+    <tbody>
+      <% client.credits.forEach((cr) => { %>
+        <tr class="<%= cr.reste_fcfa === 0 ? 'text-muted' : '' %>">
+          <td><%= cr.id %></td>
+          <td>
+            <% if (cr.vente_id) { %>
+              <a href="/ventes/<%= cr.vente_id %>">Vente n° <%= cr.vente_id %></a>
+              <% if (cr.date_vente) { %><span class="small text-muted">du <%= cr.date_vente %></span><% } %>
+            <% } else { %>
+              Reprise du cahier
+            <% } %>
+          </td>
+          <td><%= cr.echeance || '—' %></td>
+          <td class="text-end"><%= fcfa(cr.montant_fcfa) %></td>
+          <td class="text-end"><%= fcfa(cr.rembourse_fcfa) %></td>
+          <td class="text-end fw-bold"><%= fcfa(cr.reste_fcfa) %></td>
+          <td>
+            <% if (cr.reste_fcfa > 0) { %>
+              <form class="d-flex gap-1" method="post" action="/clients/credits/<%= cr.id %>/rembourser">
+                <%- include('../partials/csrf') %>
+                <input class="form-control form-control-sm champ-montant" name="montant" inputmode="numeric" pattern="[0-9 ]*" required placeholder="Montant">
+                <button class="btn btn-sm btn-success" type="submit">Encaisser</button>
+              </form>
+            <% } else { %>
+              <span class="badge bg-success">Soldée</span>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+      <% if (!client.credits.length) { %>
+        <tr><td colspan="7" class="text-center text-muted">Aucune dette pour ce client.</td></tr>
+      <% } %>
+    </tbody>
+    <% if (client.credits.length) { %>
+      <tfoot>
+        <tr class="fw-bold">
+          <td colspan="3">Total</td>
+          <td class="text-end"><%= fcfa(client.totaux.du) %></td>
+          <td class="text-end"><%= fcfa(client.totaux.rembourse) %></td>
+          <td class="text-end"><%= fcfa(client.totaux.reste) %></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    <% } %>
+  </table>
+</div>
+
+<div class="row g-4 mt-1">
+  <div class="col-lg-5">
+    <h2 class="h5">Reprendre une dette du cahier</h2>
+    <p class="small text-muted">Pour une dette notée dans l'ancien carnet papier. Les ventes à crédit faites dans l'application s'ajoutent toutes seules.</p>
+    <form method="post" action="/clients/<%= client.id %>/dettes" class="card card-body bg-white">
+      <%- include('../partials/csrf') %>
+      <div class="mb-2">
+        <label class="form-label" for="montant">Montant (FCFA) *</label>
+        <input class="form-control" id="montant" name="montant" inputmode="numeric" pattern="[0-9 ]*" required>
+      </div>
+      <div class="mb-2">
+        <label class="form-label" for="echeance">Échéance</label>
+        <input class="form-control" id="echeance" name="echeance" type="date">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="motif">Note</label>
+        <input class="form-control" id="motif" name="motif" maxlength="100" placeholder="2 sacs de riz, mars">
+      </div>
+      <button class="btn btn-outline-danger" type="submit">Ajouter la dette</button>
+    </form>
+  </div>
+
+  <div class="col-lg-7">
+    <h2 class="h5">Historique</h2>
+    <ul class="list-group">
+      <% historique.forEach((h) => { %>
+        <li class="list-group-item">
+          <div class="small text-muted"><%= h.date_action %> — <%= h.auteur || '?' %></div>
+          <%= h.details %>
+        </li>
+      <% }) %>
+      <% if (!historique.length) { %>
+        <li class="list-group-item text-muted">Aucun mouvement enregistré.</li>
+      <% } %>
+    </ul>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

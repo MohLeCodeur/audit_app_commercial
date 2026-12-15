@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+
+<p><a href="/produits">&larr; Retour aux produits</a></p>
+<h1 class="h3 mb-3"><%= produit.nom %></h1>
+
+<% if (message) { %><div class="alert alert-success"><%= message %></div><% } %>
+<% if (erreur) { %><div class="alert alert-danger"><%= erreur %></div><% } %>
+
+<dl class="row bg-white border rounded p-3">
+  <dt class="col-sm-3">Catégorie</dt><dd class="col-sm-9"><%= produit.categorie || '—' %></dd>
+  <dt class="col-sm-3">Prix</dt><dd class="col-sm-9"><%= fcfa(produit.prix_fcfa) %></dd>
+  <dt class="col-sm-3">Stock</dt>
+  <dd class="col-sm-9">
+    <%= produit.stock %>
+    <% if (produit.stock <= produit.seuil_alerte) { %><span class="badge bg-warning text-dark">rupture (seuil : <%= produit.seuil_alerte %>)</span><% } %>
+  </dd>
+</dl>
+
+<%# Les formulaires de gestion ne sont affichés qu'à l'admin et au gérant.
+    Attention : cacher un bouton n'est PAS un contrôle d'accès (voir SEC-02). %>
+<% if (peutGerer) { %>
+  <div class="row g-4">
+    <form class="col-md-5" method="POST" action="/produits/<%= produit.id %>/prix">
+      <%- include('../partials/csrf') %>
+      <h2 class="h5">Modifier le prix</h2>
+      <div class="input-group">
+        <input class="form-control" name="prix_fcfa" type="number" min="0" step="1" required value="<%= produit.prix_fcfa %>" aria-label="Nouveau prix">
+        <span class="input-group-text">FCFA</span>
+        <button class="btn btn-warning" type="submit">Modifier le prix</button>
+      </div>
+    </form>
+    <form class="col-md-5" method="POST" action="/produits/<%= produit.id %>/stock">
+      <%- include('../partials/csrf') %>
+      <h2 class="h5">Réapprovisionner</h2>
+      <div class="input-group">
+        <input class="form-control" name="quantite" type="number" min="1" step="1" required placeholder="Quantité reçue" aria-label="Quantité reçue">
+        <button class="btn btn-success" type="submit">Ajouter au stock</button>
+      </div>
+    </form>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

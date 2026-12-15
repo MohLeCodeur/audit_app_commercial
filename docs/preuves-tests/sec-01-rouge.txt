@@ -1,0 +1,16 @@
+PREUVE SEC-01 — ROUGE
+============================================================
+Date       : 2026-12-14 18:45:18 UTC
+Branche    : fix/sec-01-auth (fusionnée par la PR #37)
+Commit     : 6796d81 test(sec-01): mots de passe en clair et essais illimités - rouge (#15)
+Tag        : aucun
+Commande   : npm test -- sec-01
+
+✕ ÉCHOUE  le mot de passe n'est pas stocké en clair dans la base (hash bcrypt)
+            → Expected: not "admin123"
+✕ ÉCHOUE  le compte est bloqué après 5 essais ratés, même avec le bon mot de passe ensuite
+            → Expected: 429 Received: 302
+✓ PASSE   non-régression : un utilisateur normal se connecte toujours avec son mot de passe
+
+Tests : 1 réussi(s), 2 échoué(s), 3 au total
+Conclusion : ROUGE — la faille est présente dans cette version.
