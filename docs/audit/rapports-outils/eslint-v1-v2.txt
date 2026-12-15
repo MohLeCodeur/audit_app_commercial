@@ -1,0 +1,10 @@
+# ESLint + eslint-plugin-security (configuration recommandée) — npx eslint src/ server.js
+
+v1 (tag v1-vulnerable, d32a613) : 0 erreur, 0 avertissement
+v2 (develop + tableau de bord)  : 0 erreur, 0 avertissement
+
+Constat : l'analyse statique générique ne détecte AUCUNE des trois failles de la v1.
+- SEC-03 : la requête est construite par concaténation de chaînes ; eslint-plugin-security n'a pas de règle SQL.
+- SEC-01 et SEC-02 sont des défauts de logique (ce qui est stocké, qui a le droit) : invisibles pour une règle de syntaxe.
+Les trois failles ont été trouvées par la revue de code manuelle, puis confirmées par les règles Semgrep
+écrites pour le projet (semgrep-v1.txt) et par les attaques (attaques-sec01-sec02-v1.txt, sqlmap-sec03-v1.txt).

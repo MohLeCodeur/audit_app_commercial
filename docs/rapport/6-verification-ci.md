@@ -2,7 +2,7 @@
 
 Rédacteur : Moh · Issue #23 (partie 6 du rapport, section CI) · Mise en place : issues #1 et #20
 
-> La comparaison des scans avant / après (ESLint, Semgrep, ZAP) est présentée par Kelly en section 6.2.
+> La comparaison des attaques et des scans avant / après est présentée en section 6.2.
 
 À chaque envoi de code (`push`) et à chaque Pull Request vers `develop` ou `main`, GitHub Actions lance automatiquement les vérifications du fichier `.github/workflows/securite.yml`. **Une Pull Request n'est fusionnée que si toutes les étapes sont vertes.**
 

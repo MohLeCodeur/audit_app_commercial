@@ -55,8 +55,8 @@ Le travail s'est déroulé en quatre étapes, qui structurent ce rapport :
 
 | Membre | Rôle principal | Contributions principales |
 | --- | --- | --- |
-| Moh | Chef de projet | Dépôt et CI, authentification, modèle de menaces, audit de SEC-03, correction de SEC-01 |
+| Moh | Chef de projet | Dépôt et CI, authentification, tableau de bord et journal, modèle de menaces, audit des trois failles, correction de SEC-01, scans, guide du commerçant |
 | Dia | Développeur principal | Produits, ventes et factures, correction de SEC-03, durcissement, preuves rouge / vert |
-| Kelly | Auditrice principale | Clients et crédits, tableau de bord, audit de SEC-01 et SEC-02, correction de SEC-02, guide du commerçant |
+| Kelly | Développeuse et sécurité | Clients et carnet de dettes, correction de SEC-02 (contrôle des rôles et du propriétaire) |
 
 Tout le travail est tracé dans le dépôt GitHub : une issue par tâche, une branche et une Pull Request relue par tâche, et une intégration continue qui lance les tests, l'analyse statique et l'audit des dépendances à chaque envoi.

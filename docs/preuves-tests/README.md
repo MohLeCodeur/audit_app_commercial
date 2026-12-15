@@ -16,7 +16,7 @@ L'ordre des deux commits dans l'historique Git est la preuve que le test a été
 | Faille | OWASP | Test d'attaque | Nb tests | Commit rouge | Commit vert | Preuve rouge | Preuve verte | Statut |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | SEC-01 | A07 Authentification | [`tests/securite/sec-01.test.js`](../../tests/securite/sec-01.test.js) | 3 | `6796d81` | `580c97d` | [txt](sec-01-rouge.txt) · [image](sec-01-rouge.png) | [txt](sec-01-vert.txt) · [image](sec-01-vert.png) | ✅ Corrigée (#15, PR #37) |
-| SEC-02 | A01 Contrôle d'accès | [`tests/securite/sec-02.test.js`](../../tests/securite/sec-02.test.js) | 9 | `04be841` | `9afda27` | [txt](sec-02-rouge.txt) | [txt](sec-02-vert.txt) | ✅ Corrigée (#16) |
+| SEC-02 | A01 Contrôle d'accès | [`tests/securite/sec-02.test.js`](../../tests/securite/sec-02.test.js) | 9 | `04be841` | `9afda27` | [txt](sec-02-rouge.txt) · [image](sec-02-rouge.png) | [txt](sec-02-vert.txt) · [image](sec-02-vert.png) | ✅ Corrigée (#16, PR #41) |
 | SEC-03 | A03 Injection SQL | [`tests/securite/sec-03.test.js`](../../tests/securite/sec-03.test.js) | 4 | `92d272e` | `5401b65` | [txt](sec-03-rouge.txt) · [image](sec-03-rouge.png) | [txt](sec-03-vert.txt) · [image](sec-03-vert.png) | ✅ Corrigée (#17, PR #31) |
 
 ### SEC-01 — détail
@@ -63,6 +63,10 @@ Le dernier test vérifie que la **cause** est corrigée et pas seulement le symp
 | Non-régression : l'admin supprime une vente | ✓ | ✓ |
 
 La cause est traitée côté serveur : `requireRole` vérifie le rôle de la session et `peutVoirVente` vérifie le propriétaire. Cacher un bouton dans la page (la « mauvaise correction ») ne bloquait aucune de ces requêtes envoyées à la main.
+
+![SEC-02 rouge](sec-02-rouge.png)
+
+![SEC-02 vert](sec-02-vert.png)
 
 ## Produire les preuves d'une faille (Moh pour SEC-01, Kelly pour SEC-02)
 

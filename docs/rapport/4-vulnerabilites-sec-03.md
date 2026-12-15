@@ -2,7 +2,7 @@
 
 Rédacteur : Moh · Issue #23 (partie 4 du rapport, section SEC-03) · Dossier complet : [`docs/audit/sec-03.md`](../audit/sec-03.md) (issue #14)
 
-> Les sections 4.1 (SEC-01) et 4.2 (SEC-02) sont rédigées par Kelly selon le même plan.
+> Les sections 4.1 (SEC-01) et 4.2 (SEC-02) suivent le même plan.
 
 **En une phrase :** dans la v1, un simple caissier connecté peut lire toute la base de données, y compris le mot de passe du patron, en tapant une phrase spéciale dans la recherche de produits.
 
